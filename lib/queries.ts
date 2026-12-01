@@ -56,6 +56,25 @@ export function ringkas(rows: BarisTransaksi[], now: Date): Ringkasan {
   return hasil;
 }
 
+/** PostgREST memotong hasil di 1000 baris; ambil per halaman sampai habis. */
+export async function kumpulkanSemua<T>(
+  ambil: (
+    dari: number,
+    sampai: number,
+  ) => Promise<{ data: T[] | null; error: { message: string } | null }>,
+  ukuran = 1000,
+): Promise<T[]> {
+  const hasil: T[] = [];
+  for (let dari = 0; ; dari += ukuran) {
+    const { data, error } = await ambil(dari, dari + ukuran - 1);
+    if (error) throw new Error(error.message);
+    const baris = data ?? [];
+    hasil.push(...baris);
+    if (baris.length < ukuran) break;
+  }
+  return hasil;
+}
+
 export function urutkanTerlaris(
   items: { nama_produk: string; qty: number }[],
   batas = 5,
@@ -72,21 +91,24 @@ export async function ambilRingkasan(now = new Date()) {
   const { db } = await import("./supabase");
   const mulai = new Date(Math.min(awalBulan(now).getTime(), awalHari(now, 6).getTime()));
 
-  const transaksi = await db()
-    .from("transaksi")
-    .select("total,created_at")
-    .gte("created_at", mulai.toISOString());
+  const rows = await kumpulkanSemua<BarisTransaksi>(async (dari, sampai) => {
+    const jawab = await db()
+      .from("transaksi")
+      .select("total,created_at")
+      .gte("created_at", mulai.toISOString())
+      .order("created_at", { ascending: false })
+      .range(dari, sampai);
+    return jawab;
+  });
 
-  if (transaksi.error) throw new Error(transaksi.error.message);
-
-  const rows = (transaksi.data ?? []) as BarisTransaksi[];
-
-  const items = await db().from("transaksi_item").select("nama_produk,qty").limit(2000);
-  if (items.error) throw new Error(items.error.message);
+  const items = await kumpulkanSemua<{ nama_produk: string; qty: number }>(async (dari, sampai) => {
+    const jawab = await db().from("transaksi_item").select("nama_produk,qty").range(dari, sampai);
+    return jawab;
+  });
 
   return {
     grafik: susunGrafik(rows, now),
     ...ringkas(rows, now),
-    terlaris: urutkanTerlaris((items.data ?? []) as { nama_produk: string; qty: number }[]),
+    terlaris: urutkanTerlaris(items),
   };
 }

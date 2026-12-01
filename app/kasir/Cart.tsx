@@ -20,6 +20,7 @@ export function Cart({ produk }: { produk: Produk[] }) {
   const [bayar, setBayar] = useState("");
   const [pesan, setPesan] = useState<{ teks: string; jenis: "success" | "error" } | null>(null);
   const [proses, setProses] = useState(false);
+  const [ragu, setRagu] = useState(false);
 
   const daftar = useMemo(() => {
     const q = cari.trim().toLowerCase();
@@ -61,6 +62,7 @@ export function Cart({ produk }: { produk: Produk[] }) {
   }
 
   async function simpan() {
+    if (proses) return;
     if (metode === "tunai" && uangDiterima < total) {
       setPesan({ teks: "Uang yang diterima kurang dari total.", jenis: "error" });
       return;
@@ -76,17 +78,23 @@ export function Cart({ produk }: { produk: Produk[] }) {
           metode,
         }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; total?: number | null };
       if (res.ok) {
-        setPesan({ teks: `Transaksi tersimpan. Total ${rupiah(total)}.`, jenis: "success" });
+        const totalFinal = typeof data.total === "number" ? data.total : total;
+        setPesan({ teks: `Transaksi tersimpan. Total ${rupiah(totalFinal)}.`, jenis: "success" });
         setTimeout(() => location.reload(), 1200);
       } else {
         setPesan({ teks: data.error ?? "Transaksi gagal disimpan.", jenis: "error" });
         setProses(false);
       }
     } catch {
-      setPesan({ teks: "Tidak bisa menghubungi server.", jenis: "error" });
-      setProses(false);
+      // Status tidak pasti: RPC mungkin sudah tersimpan sebelum koneksi putus.
+      // Jangan izinkan simpan ulang; arahkan kasir memeriksa riwayat.
+      setRagu(true);
+      setPesan({
+        teks: "Koneksi terputus dan status transaksi tidak pasti. Periksa Riwayat sebelum menyimpan lagi.",
+        jenis: "error",
+      });
     }
   }
 
@@ -253,6 +261,12 @@ export function Cart({ produk }: { produk: Produk[] }) {
             <div className={`alert alert-${pesan.jenis} mt-16`} role="status">
               {pesan.teks}
             </div>
+          ) : null}
+
+          {ragu ? (
+            <a className="btn btn-secondary btn-block mt-16" href="/riwayat">
+              Periksa riwayat
+            </a>
           ) : null}
 
           <button

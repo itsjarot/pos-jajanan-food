@@ -46,4 +46,19 @@ describe("POST /api/checkout", () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "Keranjang kosong" });
   });
+
+  it("membalas 400 (bukan 500) saat body JSON bernilai null", async () => {
+    const res = await POST(
+      new NextRequest("http://localhost/api/checkout", {
+        method: "POST",
+        body: "null",
+        headers: {
+          "content-type": "application/json",
+          cookie: `${SESSION_COOKIE}=${token}`,
+        },
+      }),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Permintaan tidak valid" });
+  });
 });

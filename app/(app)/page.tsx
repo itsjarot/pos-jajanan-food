@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { rupiah } from "@/lib/format";
 import { ambilRingkasan } from "@/lib/queries";
+import { requireSesi } from "@/lib/sesi";
 import { Flash } from "./flash";
 
 export const metadata = { title: "Ringkasan · Kedai Senja" };
@@ -12,6 +13,7 @@ export default async function DashboardPage({
   searchParams: Promise<{ pesan?: string; jenis?: string }>;
 }) {
   const { pesan, jenis } = await searchParams;
+  await requireSesi();
   const data = await ambilRingkasan();
 
   const totalTujuhHari = data.grafik.reduce((s, g) => s + g.total, 0);
