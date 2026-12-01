@@ -1,6 +1,26 @@
-# Kasir Toko (Flask + Supabase)
+# Kasir Toko (Next.js + Supabase)
 
-## Demo tampilan lokal (tanpa Supabase)
+Versi aktif aplikasi ini adalah Next.js 16 (App Router) di root repo. Versi Flask
+lama masih disimpan di `app.py` + `templates/` sebagai pembanding dan tidak
+dipakai lagi.
+
+## Menjalankan versi Next.js
+
+```bash
+cp .env.example .env.local   # isi SUPABASE_URL, SUPABASE_SERVICE_KEY, KASIR_PASSWORD, SESSION_SECRET
+npm install
+npm run dev
+```
+
+Buka http://localhost:3000, masuk dengan `KASIR_PASSWORD`. Perintah lain:
+`npm test` (unit test) dan `npm run build`.
+
+Panduan deploy: `docs/deploy-netlify.md`. Rancangan dan rencana kerja:
+`docs/superpowers/`.
+
+## Versi Flask (lama)
+
+### Demo tampilan lokal (tanpa Supabase)
 Untuk melihat seluruh halaman dengan data contoh, jalankan dari folder proyek:
 
 ```bash
