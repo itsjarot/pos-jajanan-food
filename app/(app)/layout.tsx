@@ -9,7 +9,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="sidebar">
         <div className="brand">
           <img
-            src="/gambar/img_53d30c2fd45c.jpg"
+            src="/gambar/logo-toko.jpeg"
             className="brand-mark"
             alt="Logo"
             style={{ width: 40, height: 40, objectFit: "contain" }}
