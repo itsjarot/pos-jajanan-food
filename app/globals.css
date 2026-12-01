@@ -1,1 +1,2 @@
-/* CSS aplikasi diimpor di task berikutnya. */
+@import "./css/style.css";
+@import "./css/theme.css";
