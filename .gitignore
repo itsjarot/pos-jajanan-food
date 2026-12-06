@@ -6,8 +6,9 @@ next-env.d.ts
 *.tsbuildinfo
 
 # Env
-.env
-.env*.local
+.env*
+!.env.example
+!.env.local.example
 
 # Python (aplikasi Flask lama)
 .venv/

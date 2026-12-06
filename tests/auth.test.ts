@@ -69,4 +69,22 @@ describe("auth", () => {
   it("cookie name stabil", () => {
     expect(COOKIE_NAME).toBe("kasir_session");
   });
+
+  it("mengembalikan null untuk cookie rusak, bukan melempar", async () => {
+    for (const token of ["a.b", "a.!!!!", "!!!.AAAA", "abc", "a.", ".b"]) {
+      await expect(verifySession(token, NOW)).resolves.toBeNull();
+    }
+  });
+
+  it("authConfigError menerima konfigurasi valid", () => {
+    expect(authConfigError()).toBeNull();
+  });
+
+  it("authConfigError menolak password atau secret pendek", () => {
+    process.env.ADMIN_PASSWORD = "pendek";
+    expect(authConfigError()).not.toBeNull();
+
+    process.env.SESSION_SECRET = "pendek";
+    expect(authConfigError()).not.toBeNull();
+  });
 });

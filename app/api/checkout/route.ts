@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { parseCheckout } from "@/lib/checkout";
+import { checkoutAccess } from "@/lib/access";
+import { checkoutErrorResponse, parseCheckout } from "@/lib/checkout";
 import { getSession } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase";
 
@@ -19,10 +20,11 @@ export async function POST(request: Request) {
   }
 
   const session = await getSession();
-  if (!session) {
+  const access = checkoutAccess(session);
+  if (access === "unauthorized") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (session.role !== "kasir") {
+  if (access === "forbidden") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
@@ -38,14 +40,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
 
-  const { data, error } = await getSupabase().rpc("buat_transaksi", {
-    p_items: parsed.value.items,
-    p_metode: parsed.value.metode,
-  });
+  try {
+    const { data, error } = await getSupabase().rpc("buat_transaksi", {
+      p_items: parsed.value.items,
+      p_metode: parsed.value.metode,
+    });
 
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error) {
+      const hasil = checkoutErrorResponse(error);
+      return NextResponse.json({ error: hasil.message }, { status: hasil.status });
+    }
+
+    return NextResponse.json({ ok: true, id: data });
+  } catch (error) {
+    console.error("Checkout gagal:", error);
+    return NextResponse.json(
+      { error: "Transaksi gagal disimpan. Cek Riwayat sebelum mencoba lagi." },
+      { status: 500 },
+    );
   }
-
-  return NextResponse.json({ ok: true, id: data });
 }

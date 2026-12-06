@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideAccess, safeNext } from "@/lib/access";
+import { checkoutAccess, decideAccess, safeNext } from "@/lib/access";
 import type { Session } from "@/lib/types";
 
 const admin: Session = { role: "admin", exp: 9999999999 };
@@ -53,5 +53,18 @@ describe("safeNext", () => {
     expect(safeNext("//evil.example", "admin")).toBeNull();
     expect(safeNext("/produk", "kasir")).toBeNull();
     expect(safeNext("/login", "admin")).toBeNull();
+  });
+});
+
+describe("default-deny API", () => {
+  it("menolak API lain selain checkout", () => {
+    expect(decideAccess("/api/lain", admin)).toEqual({ type: "forbidden" });
+    expect(decideAccess("/api/lain", kasir)).toEqual({ type: "forbidden" });
+  });
+
+  it("checkoutAccess memetakan sesi dengan benar", () => {
+    expect(checkoutAccess(null)).toBe("unauthorized");
+    expect(checkoutAccess(admin)).toBe("forbidden");
+    expect(checkoutAccess(kasir)).toBe("ok");
   });
 });

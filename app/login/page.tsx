@@ -50,7 +50,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
         {error ? (
           <div className="alert alert-error mb-16" role="alert">
-            Username atau password salah.
+            {error === "config"
+              ? "Konfigurasi login belum lengkap. Hubungi pemilik toko."
+              : "Username atau password salah."}
           </div>
         ) : null}
 

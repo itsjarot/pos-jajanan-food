@@ -9,6 +9,13 @@ export type AccessDecision =
 const ADMIN_PAGES = ["/", "/kasir", "/produk", "/riwayat"];
 const KASIR_PAGES = ["/kasir", "/riwayat"];
 
+export type CheckoutAccess = "ok" | "unauthorized" | "forbidden";
+
+export function checkoutAccess(session: Session | null): CheckoutAccess {
+  if (!session) return "unauthorized";
+  return session.role === "kasir" ? "ok" : "forbidden";
+}
+
 export function decideAccess(
   pathname: string,
   session: Session | null,
@@ -25,9 +32,10 @@ export function decideAccess(
 
   if (pathname.startsWith("/api/")) {
     if (pathname === "/api/checkout") {
-      return session.role === "kasir" ? { type: "allow" } : { type: "forbidden" };
+      const access = checkoutAccess(session);
+      return access === "ok" ? { type: "allow" } : { type: "forbidden" };
     }
-    return { type: "allow" };
+    return { type: "forbidden" };
   }
 
   if (session.role === "kasir" && !KASIR_PAGES.includes(pathname)) {

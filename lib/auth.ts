@@ -1,3 +1,4 @@
+import "server-only";
 import type { Role, Session } from "./types";
 
 export const COOKIE_NAME = "kasir_session";
@@ -58,16 +59,16 @@ export async function verifySession(
   token: string,
   now = Date.now(),
 ): Promise<Session | null> {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) return null;
-
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature) return null;
-
-  const expected = await hmac(payload, secret);
-  if (!safeEqual(expected, base64UrlDecode(signature))) return null;
-
   try {
+    const secret = process.env.SESSION_SECRET;
+    if (!secret) return null;
+
+    const [payload, signature] = token.split(".");
+    if (!payload || !signature) return null;
+
+    const expected = await hmac(payload, secret);
+    if (!safeEqual(expected, base64UrlDecode(signature))) return null;
+
     const parsed: unknown = JSON.parse(
       new TextDecoder().decode(base64UrlDecode(payload)),
     );

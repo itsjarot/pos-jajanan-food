@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/guard";
 import { getSupabase } from "@/lib/supabase";
+import { tambahStokAman, type StokStore } from "@/lib/stok";
 
 type Jenis = "success" | "error";
 
@@ -58,23 +59,39 @@ export async function tambahStok(id: string, formData: FormData): Promise<void> 
     flash("Jumlah stok tidak valid.", "error");
   }
 
-  const { data, error } = await getSupabase()
-    .from("produk")
-    .select("stok")
-    .eq("id", id)
-    .single();
+  const supabase = getSupabase();
+  const store: StokStore = {
+    ambil: async (pid) => {
+      const { data, error } = await supabase
+        .from("produk")
+        .select("stok")
+        .eq("id", pid)
+        .single();
+      if (error || !data) return null;
+      return Number(data.stok);
+    },
+    update: async (pid, lama, baru) => {
+      const { data, error } = await supabase
+        .from("produk")
+        .update({ stok: baru })
+        .eq("id", pid)
+        .eq("stok", lama)
+        .select("id");
+      if (error) throw error;
+      return Array.isArray(data) && data.length > 0;
+    },
+  };
 
-  if (error || !data) {
-    flash("Produk tidak ditemukan.", "error");
-  }
-
-  const { error: updateError } = await getSupabase()
-    .from("produk")
-    .update({ stok: Number(data.stok) + tambah })
-    .eq("id", id);
-
-  if (updateError) {
-    console.error(updateError);
+  try {
+    const hasil = await tambahStokAman(store, id, tambah);
+    if (!hasil.ok) {
+      if (hasil.alasan === "tidak_ditemukan") {
+        flash("Produk tidak ditemukan.", "error");
+      }
+      flash("Stok berubah bersamaan dengan transaksi lain. Coba lagi.", "error");
+    }
+  } catch (error) {
+    console.error(error);
     flash("Gagal memperbarui stok.", "error");
   }
 

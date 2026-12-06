@@ -76,6 +76,7 @@ export function KasirClient({ produk, readOnly }: KasirClientProps) {
   }
 
   function kosongkan() {
+    if (submitting) return;
     setCart({});
     setBayar("");
     setPesan(null);
@@ -108,7 +109,10 @@ export function KasirClient({ produk, readOnly }: KasirClientProps) {
       if (!res.ok) {
         setPesan({
           jenis: "error",
-          teks: data.error ?? "Transaksi gagal disimpan.",
+          teks:
+            res.status >= 500
+              ? "Status transaksi tidak pasti. Cek Riwayat sebelum mencoba lagi."
+              : (data.error ?? "Transaksi gagal disimpan."),
         });
         return;
       }
@@ -122,7 +126,10 @@ export function KasirClient({ produk, readOnly }: KasirClientProps) {
       setBayar("");
       router.refresh();
     } catch {
-      setPesan({ jenis: "error", teks: "Tidak dapat menghubungi server." });
+      setPesan({
+        jenis: "error",
+        teks: "Tidak dapat menghubungi server. Cek Riwayat sebelum mencoba lagi.",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -350,6 +357,7 @@ export function KasirClient({ produk, readOnly }: KasirClientProps) {
               type="button"
               className="btn btn-ghost btn-block btn-clear"
               onClick={kosongkan}
+              disabled={submitting}
             >
               Kosongkan pesanan
             </button>

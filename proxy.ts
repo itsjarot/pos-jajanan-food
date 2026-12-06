@@ -15,7 +15,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  return NextResponse.redirect(new URL(decision.to, request.url));
+  return NextResponse.redirect(new URL(decision.to, request.url), 303);
 }
 
 export const config = {
