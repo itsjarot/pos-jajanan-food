@@ -109,7 +109,6 @@ export default async function ProdukPage({ searchParams }: ProdukPageProps) {
                     <td>
                       <div className="table-actions">
                         <form
-                          method="post"
                           action={tambahStok.bind(null, item.id)}
                           className="stock-form"
                         >
@@ -123,7 +122,7 @@ export default async function ProdukPage({ searchParams }: ProdukPageProps) {
                           />
                           <button className="btn btn-secondary btn-sm">Tambah stok</button>
                         </form>
-                        <form method="post" action={hapusProduk.bind(null, item.id)}>
+                        <form action={hapusProduk.bind(null, item.id)}>
                           <ConfirmSubmit
                             className="btn btn-danger btn-sm"
                             message={`Hapus ${item.nama}?`}
