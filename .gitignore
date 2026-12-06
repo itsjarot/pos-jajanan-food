@@ -19,4 +19,5 @@ __pycache__/
 # Tooling
 .worktrees/
 .superpowers/
+.playwright-mcp/
 .DS_Store
