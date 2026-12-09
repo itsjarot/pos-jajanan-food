@@ -3,10 +3,8 @@
 import { usePathname } from "next/navigation";
 
 const LABELS: Record<string, string> = {
-  "/": "Ringkasan",
+  "/": "Kasir",
   "/kasir": "Kasir",
-  "/produk": "Produk & stok",
-  "/riwayat": "Riwayat transaksi",
 };
 
 export function PageLabel() {

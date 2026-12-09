@@ -6,14 +6,14 @@ export type AccessDecision =
   | { type: "unauthorized" }
   | { type: "forbidden" };
 
-const ADMIN_PAGES = ["/", "/kasir", "/produk", "/riwayat"];
-const KASIR_PAGES = ["/kasir", "/riwayat"];
+const ADMIN_PAGES = ["/", "/kasir"];
+const KASIR_PAGES = ["/", "/kasir"];
+const API_PREFIXES = ["/api/transaksi", "/api/antrean"];
 
-export type CheckoutAccess = "ok" | "unauthorized" | "forbidden";
+export type PosAccess = "ok" | "unauthorized";
 
-export function checkoutAccess(session: Session | null): CheckoutAccess {
-  if (!session) return "unauthorized";
-  return session.role === "kasir" ? "ok" : "forbidden";
+export function posAccess(session: Session | null): PosAccess {
+  return session ? "ok" : "unauthorized";
 }
 
 export function decideAccess(
@@ -31,15 +31,18 @@ export function decideAccess(
   }
 
   if (pathname.startsWith("/api/")) {
-    if (pathname === "/api/checkout") {
-      const access = checkoutAccess(session);
-      return access === "ok" ? { type: "allow" } : { type: "forbidden" };
-    }
-    return { type: "forbidden" };
+    const allowed = API_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    );
+    return allowed ? { type: "allow" } : { type: "forbidden" };
   }
 
-  if (session.role === "kasir" && !KASIR_PAGES.includes(pathname)) {
-    return { type: "redirect", to: "/kasir" };
+  const pages = session.role === "admin" ? ADMIN_PAGES : KASIR_PAGES;
+  if (!pages.includes(pathname)) {
+    return {
+      type: "redirect",
+      to: session.role === "admin" ? "/" : "/kasir",
+    };
   }
 
   return { type: "allow" };
@@ -49,6 +52,7 @@ export function safeNext(next: string, role: Role): string | null {
   if (!next.startsWith("/") || next.startsWith("//") || next.startsWith("/login")) {
     return null;
   }
+
   const allowed = role === "admin" ? ADMIN_PAGES : KASIR_PAGES;
   return allowed.includes(next) ? next : null;
 }
