@@ -1,6 +1,6 @@
 # PRD — POS & Admin Dashboard Jajanan Fooddd
 
-**Status:** Disetujui untuk MVP (keputusan produk terkunci)
+**Status:** MVP v0.1 implemented di branch `kasir-nextjs-auth` (10 Des 2026); Fase 2 belum dikerjakan.
 **Tanggal:** 9 Desember 2026
 **Pemilik produk:** Pemilik Jajanan Fooddd
 **Sumber:** Requirements Document v2 + keputusan sesi 9 Des 2026
