@@ -1,6 +1,6 @@
 # Kasir Toko (Next.js + Supabase)
 
-Aplikasi kasir **Kedai Senja**. Versi aktif sekarang adalah Next.js 16
+Aplikasi kasir **Jajanan Fooddd**. Versi aktif sekarang adalah Next.js 16
 (App Router) + Supabase. Aplikasi Flask lama tetap ada di repo sebagai
 pembanding dan tidak dihapus.
 

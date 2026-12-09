@@ -2,7 +2,7 @@
 
 :root {
   --ink: #342a25;
-  --muted: #81736a;
+  --muted: #6f6258;
   --line: #e7dac9;
   --surface: #fffaf2;
   --canvas: #f3ede2;
@@ -32,7 +32,7 @@ body {
   background-color: var(--forest);
   background-image: radial-gradient(ellipse at 12% 0%, rgba(215, 159, 84, .16), transparent 38%);
 }
-.brand { font-family: 'Fraunces', Georgia, serif; font-size: 20px; font-weight: 600; letter-spacing: -.35px; }
+.brand { font-family: 'Fraunces', Georgia, serif; font-size: 18px; font-weight: 600; letter-spacing: -.35px; white-space: nowrap; }
 .brand-mark { border-radius: 50%; color: #54372c; background: #e8b56e; box-shadow: inset 0 0 0 1px rgba(82, 52, 36, .1); }
 .brand-description { color: #d1b9a5; }
 .nav-label { color: #c49a78; }
@@ -204,6 +204,43 @@ body {
 .history-items small { color: #8d7e73; }
 :focus-visible { outline-color: #bd7553; }
 
+/* Keterbacaan: teks fungsional minimal 11px dan kontras >= 4.5 */
+.topbar-kicker { font-size: 11px; color: #6f6258; }
+.eyebrow { font-size: 11px; color: #87432d; }
+.page-description { color: #6f6258; }
+.dashboard-head .page-description { color: #6f6258; }
+.stat-top { color: #6f6258; font-size: 12px; }
+.stat-note { color: #6f6258; font-size: 12px; }
+.stat-note strong { color: #59633f; }
+.panel-caption { color: #6f6258; font-size: 11px; }
+.chart-legend { color: #6f6258; font-size: 11px; }
+.chart-date { color: #6f6258; font-size: 11px; }
+.chart-empty p { color: #6f6258; font-size: 12px; }
+.results-count { color: #6f6258; font-size: 11px; }
+.seller-rank { color: #6f6258; font-size: 11px; }
+.seller-qty small { color: #6f6258; font-size: 11px; }
+.inventory-stat-label { color: #6f6258; font-size: 11px; }
+.inventory-stat-note { color: #6f6258; font-size: 12px; }
+.table th { color: #6f6258; font-size: 11px; }
+.table-status { color: #6f6258; font-size: 11px; }
+.product-category { color: #6f6258; font-size: 11px; }
+.stock-line { color: #6f6258; font-size: 11px; }
+.stock-line.stock-low { color: #82531d; }
+.history-items small { color: #6f6258; font-size: 11px; }
+.form-help { color: #6f6258; font-size: 11px; }
+.form-control::placeholder { color: #7c6c60; }
+.connection-pill { font-size: 11px; }
+.badge-warning { color: #7a4e1b; }
+.badge { font-size: 11px; }
+.seller-name { font-size: 12px; }
+.history-date { font-size: 11px; }
+.empty-state { color: #6f6258; }
+.text-link { font-size: 11px; }
+.nav-label { color: #d8b394; font-size: 11px; }
+.sidebar-foot { font-size: 12px; }
+
+.login-title { margin: 0 0 6px; color: #382b25; font-family: 'Fraunces', Georgia, serif; font-size: 28px; font-weight: 600; letter-spacing: -.6px; line-height: 1.25; }
+
 @media (max-width: 620px) {
   .dashboard-head { min-height: 120px; padding: 17px; }
   .dashboard-head h1 { font-size: 27px; }
@@ -211,4 +248,14 @@ body {
   .dashboard-head::after { right: -2px; }
   .sun-art { right: -29px; opacity: .45; }
   .dashboard-head .btn { position: relative; }
+  .topbar { padding: 0 14px; }
+  .topbar-kicker { display: none; }
+  .topbar-page { font-size: 13px; }
+  .connection-pill { display: none; }
+  .store-user { padding-left: 0; border-left: 0; }
+  .sidebar-nav { flex-wrap: wrap; overflow: visible; }
+  .nav-item { flex: 1 1 calc(50% - 4px); min-height: 44px; padding: 0 10px; }
+  .stat-top { font-size: 11px; }
+  .quantity-control button { width: 40px; height: 40px; }
+  .quantity-control input { width: 36px; height: 40px; font-size: 13px; }
 }

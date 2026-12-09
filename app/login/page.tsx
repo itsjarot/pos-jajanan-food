@@ -4,7 +4,7 @@ import { getSession } from "@/lib/guard";
 import { login } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Masuk · Kedai Senja",
+  title: "Masuk · Jajanan Fooddd",
 };
 
 export const dynamic = "force-dynamic";
@@ -42,10 +42,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             className="brand-mark"
             style={{ width: 40, height: 40, objectFit: "contain" }}
           />
-          <span>Kedai Senja</span>
+          <span>Jajanan Fooddd</span>
         </div>
 
-        <h1 style={{ marginBottom: 6 }}>Masuk ke ruang kerja</h1>
+        <h1 className="login-title">Masuk ke ruang kerja</h1>
         <p className="page-description mb-16">Gunakan akun admin atau kasir.</p>
 
         {error ? (

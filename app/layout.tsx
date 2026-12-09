@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kasir · Kedai Senja",
-  description: "Sistem kasir Kedai Senja",
+  title: "Kasir · Jajanan Fooddd",
+  description: "Sistem kasir Jajanan Fooddd",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

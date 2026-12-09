@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             alt="Logo"
             style={{ width: 40, height: 40, objectFit: "contain" }}
           />
-          <span>Kedai Senja</span>
+          <span>Jajanan Fooddd</span>
         </div>
         <p className="brand-description">Ruang kecil untuk menjaga toko tetap rapi.</p>
         <div className="nav-label">Ruang kerja</div>
@@ -34,7 +34,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <header className="topbar">
           <div className="breadcrumb">
             <span className="topbar-kicker">
-              KEDAI SENJA <span className="crumb-divider">/</span> SISTEM TOKO
+              JAJANAN FOODDD <span className="crumb-divider">/</span> SISTEM TOKO
             </span>
             <PageLabel />
           </div>
