@@ -1,12 +1,21 @@
 import { requireRole } from "@/lib/guard";
-import { ambilKatalog } from "@/lib/pos/katalog";
+import {
+  ambilAntreanHariIni,
+  ambilKatalog,
+  ambilSelesaiHariIni,
+} from "@/lib/pos/katalog";
 import { KasirClient } from "./KasirClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function KasirPage() {
   await requireRole(["admin", "kasir"]);
-  const katalog = await ambilKatalog();
+
+  const [katalog, antrean, selesai] = await Promise.all([
+    ambilKatalog(),
+    ambilAntreanHariIni(),
+    ambilSelesaiHariIni(),
+  ]);
 
   return (
     <>
@@ -24,7 +33,7 @@ export default async function KasirPage() {
         </span>
       </div>
 
-      <KasirClient katalog={katalog} />
+      <KasirClient katalog={katalog} antrean={antrean} selesai={selesai} />
     </>
   );
 }

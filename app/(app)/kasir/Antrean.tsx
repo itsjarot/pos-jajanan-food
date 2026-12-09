@@ -1,0 +1,216 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { rupiah } from "@/lib/format";
+import { tanggalWIB } from "@/lib/waktu";
+import type { MetodeBayar, TransaksiAntrean } from "@/lib/pos/types";
+import { bisaBatal, bisaBayar, bisaSelesai } from "@/lib/pos/status";
+import { BayarDialog } from "./BayarDialog";
+
+type Props = {
+  antrean: TransaksiAntrean[];
+  selesai: TransaksiAntrean[];
+};
+
+function labelSumber(transaksi: TransaksiAntrean): string {
+  const sumber = transaksi.sumber === "WALK_IN" ? "Walk-in" : "Order WA";
+  return transaksi.nama_pemesan ? `${sumber} · ${transaksi.nama_pemesan}` : sumber;
+}
+
+function labelNomor(transaksi: TransaksiAntrean): string {
+  if (transaksi.tanggal_antrean === tanggalWIB(new Date().toISOString())) {
+    return `#${transaksi.nomor_antrean}`;
+  }
+  const [, bulan, tanggal] = transaksi.tanggal_antrean.split("-");
+  return `#${transaksi.nomor_antrean} · ${tanggal}/${bulan}`;
+}
+
+function barisItem(transaksi: TransaksiAntrean): string[] {
+  return transaksi.items.map((item) => {
+    const topping = item.topping.length
+      ? ` + ${item.topping.map((t) => t.nama).join(", ")}`
+      : "";
+    const catatan = item.catatan ? ` (${item.catatan})` : "";
+    return `${item.qty}x ${item.nama_varian}${topping}${catatan}`;
+  });
+}
+
+export function Antrean({ antrean, selesai }: Props) {
+  const router = useRouter();
+  const [bayar, setBayar] = useState<TransaksiAntrean | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function aksi(url: string, body?: unknown): Promise<string | null> {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        ...(body
+          ? {
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return typeof data === "object" && data && "error" in data
+          ? String((data as { error: unknown }).error)
+          : "Aksi gagal diproses.";
+      }
+      router.refresh();
+      return null;
+    } catch {
+      return "Tidak dapat menghubungi server.";
+    }
+  }
+
+  async function bayarOpen(
+    id: string,
+    metode: MetodeBayar,
+    diterima?: number,
+  ): Promise<string | null> {
+    return aksi(`/api/transaksi/${id}/bayar`, { metode, diterima });
+  }
+
+  async function selesaikan(id: string) {
+    const pesan = await aksi(`/api/antrean/${id}/selesai`);
+    setError(pesan);
+  }
+
+  async function batalkan(transaksi: TransaksiAntrean) {
+    const alasan = window.prompt(
+      `Batalkan order #${transaksi.nomor_antrean}? Alasan (opsional):`,
+    );
+    if (alasan === null) return;
+    const pesan = await aksi(`/api/transaksi/${transaksi.id}/batal`, { alasan });
+    setError(pesan);
+  }
+
+  function aksiTransaksi(transaksi: TransaksiAntrean) {
+    return (
+      <div className="table-actions">
+        {bisaBayar(transaksi) ? (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => setBayar(transaksi)}
+          >
+            Bayar
+          </button>
+        ) : null}
+        {bisaSelesai(transaksi) ? (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => selesaikan(transaksi.id)}
+          >
+            Selesai
+          </button>
+        ) : null}
+        {bisaBatal(transaksi) ? (
+          <button
+            type="button"
+            className="btn btn-danger btn-sm"
+            onClick={() => batalkan(transaksi)}
+          >
+            Batalkan
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <section className="card mt-16">
+      <div className="card-header">
+        <div>
+          <h2>Antrean masak</h2>
+          <span className="panel-caption">
+            {antrean.length} pesanan diproses · urut waktu masuk
+          </span>
+        </div>
+      </div>
+      <div className="card-body">
+        {error ? (
+          <div className="alert alert-error mb-16" role="alert">
+            {error}
+          </div>
+        ) : null}
+
+        {antrean.length === 0 ? (
+          <p className="empty-state">Belum ada pesanan yang diproses.</p>
+        ) : (
+          antrean.map((transaksi) => (
+            <article className="summary-item" key={transaksi.id}>
+              <div className="summary-row">
+                <span>
+                  <strong>{labelNomor(transaksi)}</strong> ·{" "}
+                  {labelSumber(transaksi)}
+                </span>
+                <span
+                  className={`badge ${
+                    transaksi.status_bayar === "LUNAS"
+                      ? "badge-success"
+                      : "badge-warning"
+                  }`}
+                >
+                  {transaksi.status_bayar}
+                </span>
+              </div>
+              <div style={{ display: "grid", gap: 4, margin: "4px 0 8px" }}>
+                {barisItem(transaksi).map((baris, index) => (
+                  <span key={index} className="text-muted" style={{ fontSize: 11 }}>
+                    {baris}
+                  </span>
+                ))}
+                <span className="text-muted" style={{ fontSize: 11 }}>
+                  Total {rupiah(transaksi.total)}
+                </span>
+              </div>
+              {aksiTransaksi(transaksi)}
+            </article>
+          ))
+        )}
+
+        {selesai.length > 0 ? (
+          <details className="mt-16">
+            <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
+              Selesai hari ini ({selesai.length})
+            </summary>
+            <div style={{ marginTop: 8 }}>
+              {selesai.map((transaksi) => (
+                <div className="summary-item" key={transaksi.id}>
+                  <div className="summary-row">
+                    <span>
+                      <strong>{labelNomor(transaksi)}</strong> ·{" "}
+                      {labelSumber(transaksi)}
+                    </span>
+                    <span
+                      className={`badge ${
+                        transaksi.status_bayar === "LUNAS"
+                          ? "badge-success"
+                          : "badge-warning"
+                      }`}
+                    >
+                      {transaksi.status_bayar}
+                    </span>
+                  </div>
+                  {aksiTransaksi(transaksi)}
+                </div>
+              ))}
+            </div>
+          </details>
+        ) : null}
+      </div>
+
+      {bayar ? (
+        <BayarDialog
+          transaksi={bayar}
+          onBayar={(metode, diterima) => bayarOpen(bayar.id, metode, diterima)}
+          onTutup={() => setBayar(null)}
+        />
+      ) : null}
+    </section>
+  );
+}

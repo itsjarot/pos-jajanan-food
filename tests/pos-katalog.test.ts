@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tanggalWIB } from "@/lib/waktu";
+import { awalHariWIB } from "@/lib/waktu";
 import { ambilKatalog, ambilAntreanHariIni, ambilSelesaiHariIni } from "@/lib/pos/katalog";
 
 type Call = { method: string; args: unknown[] };
@@ -8,7 +8,7 @@ function fakeDb(data: unknown, error: { message: string } | null = null) {
   const calls: Call[] = [];
   const chain: Record<string, unknown> = {};
 
-  for (const method of ["select", "eq", "neq", "order", "limit"]) {
+  for (const method of ["select", "eq", "neq", "gte", "order", "limit"]) {
     chain[method] = (...args: unknown[]) => {
       calls.push({ method, args });
       return chain;
@@ -94,6 +94,7 @@ describe("ambilAntreanHariIni", () => {
       {
         id: "t1",
         nomor_antrean: 3,
+        tanggal_antrean: "2026-12-09",
         sumber: "WALK_IN",
         nama_pemesan: null,
         status_bayar: "LUNAS",
@@ -112,8 +113,8 @@ describe("ambilAntreanHariIni", () => {
             catatan: null,
             subtotal: "17000",
             transaksi_item_topping: [
-              { nama: "Oreo", harga: "2000" },
-              { nama: "Keju", harga: "5000" },
+              { nama_topping: "Oreo", harga: "2000" },
+              { nama_topping: "Keju", harga: "5000" },
             ],
           },
         ],
@@ -122,6 +123,7 @@ describe("ambilAntreanHariIni", () => {
 
     const hasil = await ambilAntreanHariIni(db);
 
+    expect(hasil[0].tanggal_antrean).toBe("2026-12-09");
     expect(hasil[0].total).toBe(17000);
     expect(hasil[0].items[0].harga_varian).toBe(10000);
     expect(hasil[0].items[0].subtotal).toBe(17000);
@@ -130,10 +132,11 @@ describe("ambilAntreanHariIni", () => {
       { nama: "Keju", harga: 5000 },
     ]);
     expect(calls).toContainEqual({ method: "from", args: ["transaksi"] });
-    expect(calls).toContainEqual({
-      method: "eq",
-      args: ["tanggal_antrean", tanggalWIB(new Date().toISOString())],
-    });
+    expect(
+      calls.some(
+        (call) => call.method === "eq" && call.args[0] === "tanggal_antrean",
+      ),
+    ).toBe(false);
     expect(calls).toContainEqual({ method: "eq", args: ["status_dapur", "DIPROSES"] });
     expect(calls).toContainEqual({ method: "neq", args: ["status_bayar", "DIBATALKAN"] });
     expect(calls).toContainEqual({
@@ -150,6 +153,12 @@ describe("ambilSelesaiHariIni", () => {
     await ambilSelesaiHariIni(db);
 
     expect(calls).toContainEqual({ method: "eq", args: ["status_dapur", "SELESAI"] });
+    expect(calls).toContainEqual({ method: "gte", args: ["selesai_at", awalHariWIB()] });
+    expect(
+      calls.some(
+        (call) => call.method === "eq" && call.args[0] === "tanggal_antrean",
+      ),
+    ).toBe(false);
     expect(calls).toContainEqual({
       method: "order",
       args: ["selesai_at", { ascending: false }],

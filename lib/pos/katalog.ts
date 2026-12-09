@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
-import { tanggalWIB } from "@/lib/waktu";
+import { awalHariWIB } from "@/lib/waktu";
 import type {
   Kategori,
   MetodeBayar,
@@ -23,7 +23,7 @@ type KatalogRow = {
   topping?: ToppingRow[] | null;
 };
 
-type ItemToppingRow = { nama: string; harga: number | string };
+type ItemToppingRow = { nama_topping: string; harga: number | string };
 type ItemRow = {
   id: string;
   nama_kategori: string;
@@ -37,6 +37,7 @@ type ItemRow = {
 type TransaksiRow = {
   id: string;
   nomor_antrean: number;
+  tanggal_antrean: string;
   sumber: Sumber;
   nama_pemesan: string | null;
   status_bayar: StatusBayar;
@@ -52,13 +53,14 @@ const KATALOG_SELECT =
   "id,nama,urutan,aktif,varian_rasa(id,nama,harga,aktif),topping(id,nama,harga,aktif)";
 
 const TRANSAKSI_SELECT =
-  "id,nomor_antrean,sumber,nama_pemesan,status_bayar,metode_bayar,total,status_dapur,created_at,paid_at," +
-  "transaksi_item(id,nama_kategori,nama_varian,harga_varian,qty,catatan,subtotal,transaksi_item_topping(nama,harga))";
+  "id,nomor_antrean,tanggal_antrean,sumber,nama_pemesan,status_bayar,metode_bayar,total,status_dapur,created_at,paid_at," +
+  "transaksi_item(id,nama_kategori,nama_varian,harga_varian,qty,catatan,subtotal,transaksi_item_topping(nama_topping,harga))";
 
 function mapTransaksi(row: TransaksiRow): TransaksiAntrean {
   return {
     id: row.id,
     nomor_antrean: row.nomor_antrean,
+    tanggal_antrean: row.tanggal_antrean,
     sumber: row.sumber,
     nama_pemesan: row.nama_pemesan,
     status_bayar: row.status_bayar,
@@ -76,7 +78,7 @@ function mapTransaksi(row: TransaksiRow): TransaksiAntrean {
       catatan: item.catatan,
       subtotal: Number(item.subtotal),
       topping: (item.transaksi_item_topping ?? []).map((topping) => ({
-        nama: topping.nama,
+        nama: topping.nama_topping,
         harga: Number(topping.harga),
       })),
     })),
@@ -121,7 +123,6 @@ export async function ambilAntreanHariIni(
   const { data, error } = await db
     .from("transaksi")
     .select(TRANSAKSI_SELECT)
-    .eq("tanggal_antrean", tanggalWIB(new Date().toISOString()))
     .eq("status_dapur", "DIPROSES")
     .neq("status_bayar", "DIBATALKAN")
     .order("created_at", { ascending: true });
@@ -137,8 +138,8 @@ export async function ambilSelesaiHariIni(
   const { data, error } = await db
     .from("transaksi")
     .select(TRANSAKSI_SELECT)
-    .eq("tanggal_antrean", tanggalWIB(new Date().toISOString()))
     .eq("status_dapur", "SELESAI")
+    .gte("selesai_at", awalHariWIB())
     .order("selesai_at", { ascending: false })
     .limit(50);
 

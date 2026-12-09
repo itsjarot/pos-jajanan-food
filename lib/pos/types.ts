@@ -62,6 +62,7 @@ export type ItemTransaksi = {
 export type TransaksiAntrean = {
   id: string;
   nomor_antrean: number;
+  tanggal_antrean: string;
   sumber: Sumber;
   nama_pemesan: string | null;
   status_bayar: StatusBayar;

@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { Kategori, StatusBayar, TransaksiMasuk } from "@/lib/pos/types";
+import { useRouter } from "next/navigation";
+import type {
+  Kategori,
+  StatusBayar,
+  TransaksiAntrean,
+  TransaksiMasuk,
+} from "@/lib/pos/types";
 import {
   hapusItem,
   tambahItem,
@@ -13,8 +19,18 @@ import { Katalog } from "./Katalog";
 import { Keranjang } from "./Keranjang";
 import { Pembayaran, type PembayaranInput } from "./Pembayaran";
 import { Struk, type StrukTransaksi } from "./Struk";
+import { Antrean } from "./Antrean";
 
-export function KasirClient({ katalog }: { katalog: Kategori[] }) {
+export function KasirClient({
+  katalog,
+  antrean,
+  selesai,
+}: {
+  katalog: Kategori[];
+  antrean: TransaksiAntrean[];
+  selesai: TransaksiAntrean[];
+}) {
+  const router = useRouter();
   const [items, setItems] = useState<ItemKeranjang[]>([]);
   const [struk, setStruk] = useState<StrukTransaksi | null>(null);
 
@@ -76,6 +92,7 @@ export function KasirClient({ katalog }: { katalog: Kategori[] }) {
       waktu: new Date().toISOString(),
     });
     setItems([]);
+    router.refresh();
     return null;
   }
 
@@ -100,6 +117,8 @@ export function KasirClient({ katalog }: { katalog: Kategori[] }) {
           />
         </div>
       </div>
+
+      <Antrean antrean={antrean} selesai={selesai} />
     </>
   );
 }
