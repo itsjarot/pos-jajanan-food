@@ -62,6 +62,30 @@ describe("ambilKatalog", () => {
     expect(calls).toContainEqual({ method: "eq", args: ["aktif", true] });
     expect(calls).toContainEqual({ method: "order", args: ["urutan"] });
   });
+
+  it("mengurutkan varian dan topping berdasarkan nama", async () => {
+    const { db } = fakeDb([
+      {
+        id: "k1",
+        nama: "Pisang Kembung",
+        urutan: 1,
+        aktif: true,
+        varian_rasa: [
+          { id: "v2", nama: "Taro", harga: 10000, aktif: true },
+          { id: "v1", nama: "Original", harga: 10000, aktif: true },
+        ],
+        topping: [
+          { id: "t2", nama: "Palm Sugar", harga: 2000, aktif: true },
+          { id: "t1", nama: "Keju", harga: 0, aktif: true },
+        ],
+      },
+    ]);
+
+    const hasil = await ambilKatalog(db);
+
+    expect(hasil[0].varian.map((item) => item.nama)).toEqual(["Original", "Taro"]);
+    expect(hasil[0].topping.map((item) => item.nama)).toEqual(["Keju", "Palm Sugar"]);
+  });
 });
 
 describe("ambilAntreanHariIni", () => {

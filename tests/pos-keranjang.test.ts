@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+import type { Topping } from "@/lib/pos/types";
+import {
+  hapusItem,
+  tambahItem,
+  totalKeranjang,
+  ubahQty,
+  type ItemKeranjang,
+} from "@/lib/pos/keranjang";
+
+function topping(id: string, harga = 2000): Topping {
+  return { id, nama: id, harga };
+}
+
+function item(over: Partial<ItemKeranjang> = {}): ItemKeranjang {
+  return {
+    key: "k1",
+    varianId: "v1",
+    kategoriNama: "Pisang Kembung",
+    varianNama: "Original",
+    hargaVarian: 10000,
+    topping: [],
+    qty: 1,
+    catatan: "",
+    ...over,
+  };
+}
+
+describe("tambahItem", () => {
+  it("menambah item baru", () => {
+    const hasil = tambahItem([], item());
+    expect(hasil).toHaveLength(1);
+    expect(hasil[0].key).toBe("k1");
+  });
+
+  it("menggabungkan item identik", () => {
+    const awal = [item({ key: "k1", qty: 1 })];
+    const hasil = tambahItem(awal, item({ key: "k2", qty: 2 }));
+    expect(hasil).toHaveLength(1);
+    expect(hasil[0].key).toBe("k1");
+    expect(hasil[0].qty).toBe(3);
+  });
+
+  it("menggabungkan walau urutan topping berbeda", () => {
+    const awal = [item({ topping: [topping("a"), topping("b")] })];
+    const hasil = tambahItem(awal, item({ key: "k2", topping: [topping("b"), topping("a")] }));
+    expect(hasil).toHaveLength(1);
+  });
+
+  it("memisahkan item dengan topping berbeda", () => {
+    const awal = [item({ topping: [topping("a")] })];
+    const hasil = tambahItem(awal, item({ key: "k2", topping: [topping("b")] }));
+    expect(hasil).toHaveLength(2);
+  });
+
+  it("memisahkan item dengan catatan berbeda", () => {
+    const awal = [item({ catatan: "" })];
+    const hasil = tambahItem(awal, item({ key: "k2", catatan: "tanpa gula" }));
+    expect(hasil).toHaveLength(2);
+  });
+});
+
+describe("ubahQty", () => {
+  it("mengubah qty item", () => {
+    const hasil = ubahQty([item()], "k1", 4);
+    expect(hasil[0].qty).toBe(4);
+  });
+
+  it("menolak qty kurang dari 1 dan mengembalikan daftar lama", () => {
+    const awal = [item({ qty: 2 })];
+    expect(ubahQty(awal, "k1", 0)).toBe(awal);
+    expect(ubahQty(awal, "k1", -1)).toBe(awal);
+  });
+});
+
+describe("hapusItem", () => {
+  it("menghapus item berdasarkan key", () => {
+    const hasil = hapusItem([item({ key: "k1" }), item({ key: "k2" })], "k1");
+    expect(hasil).toHaveLength(1);
+    expect(hasil[0].key).toBe("k2");
+  });
+});
+
+describe("totalKeranjang", () => {
+  it("menjumlahkan harga varian dan topping", () => {
+    const items = [
+      item({ qty: 2, topping: [topping("a", 2000)] }),
+      item({ key: "k2", hargaVarian: 5000, qty: 1 }),
+    ];
+    expect(totalKeranjang(items)).toBe(29000);
+  });
+
+  it("mengembalikan nol untuk keranjang kosong", () => {
+    expect(totalKeranjang([])).toBe(0);
+  });
+});

@@ -102,14 +102,16 @@ export async function ambilKatalog(db: Db = getSupabase()): Promise<Kategori[]> 
         id: varian.id,
         nama: varian.nama,
         harga: Number(varian.harga),
-      })),
+      }))
+      .sort((a, b) => a.nama.localeCompare(b.nama, "id")),
     topping: (kategori.topping ?? [])
       .filter((topping) => topping.aktif)
       .map((topping) => ({
         id: topping.id,
         nama: topping.nama,
         harga: Number(topping.harga),
-      })),
+      }))
+      .sort((a, b) => a.nama.localeCompare(b.nama, "id")),
   }));
 }
 

@@ -231,6 +231,13 @@ body {
 .form-control::placeholder { color: #7c6c60; }
 .connection-pill { font-size: 11px; }
 .badge-warning { color: #7a4e1b; }
+.product-card.is-selected { border-color: #b67a58; box-shadow: inset 0 0 0 1px #b67a58; }
+.topping-list { display: grid; gap: 4px; }
+.topping-option { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; cursor: pointer; }
+
+@media (min-width: 1280px) {
+  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 .badge { font-size: 11px; }
 .seller-name { font-size: 12px; }
 .history-date { font-size: 11px; }
@@ -256,6 +263,7 @@ body {
   .sidebar-nav { flex-wrap: wrap; overflow: visible; }
   .nav-item { flex: 1 1 calc(50% - 4px); min-height: 44px; padding: 0 10px; }
   .stat-top { font-size: 11px; }
-  .quantity-control button { width: 40px; height: 40px; }
-  .quantity-control input { width: 36px; height: 40px; font-size: 13px; }
+  .btn { min-height: 44px; }
+  .quantity-control button { width: 44px; height: 44px; }
+  .quantity-control input { width: 40px; height: 44px; font-size: 13px; }
 }
