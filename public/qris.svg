@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600" role="img" aria-label="Placeholder QRIS">
+  <rect width="600" height="600" fill="#fffaf2"/>
+  <rect x="24" y="24" width="552" height="552" rx="18" fill="none" stroke="#b6573d" stroke-width="4" stroke-dasharray="14 10"/>
+  <text x="300" y="270" text-anchor="middle" font-family="Georgia, serif" font-size="56" font-weight="600" fill="#432e2a">QRIS</text>
+  <text x="300" y="320" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="22" fill="#6f6258">Jajanan Fooddd</text>
+  <text x="300" y="360" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" fill="#6f6258">Ganti dengan gambar dari mitra</text>
+</svg>
