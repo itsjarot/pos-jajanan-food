@@ -153,6 +153,7 @@ describe("ambilSelesaiHariIni", () => {
     await ambilSelesaiHariIni(db);
 
     expect(calls).toContainEqual({ method: "eq", args: ["status_dapur", "SELESAI"] });
+    expect(calls).toContainEqual({ method: "neq", args: ["status_bayar", "DIBATALKAN"] });
     expect(calls).toContainEqual({ method: "gte", args: ["selesai_at", awalHariWIB()] });
     expect(
       calls.some(

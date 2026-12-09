@@ -139,6 +139,7 @@ export async function ambilSelesaiHariIni(
     .from("transaksi")
     .select(TRANSAKSI_SELECT)
     .eq("status_dapur", "SELESAI")
+    .neq("status_bayar", "DIBATALKAN")
     .gte("selesai_at", awalHariWIB())
     .order("selesai_at", { ascending: false })
     .limit(50);

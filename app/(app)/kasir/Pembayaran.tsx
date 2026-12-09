@@ -174,7 +174,7 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
             ) : (
               <div className="form-group">
                 <img
-                  src="/qris.svg"
+                  src="/gambar/qris.svg"
                   alt="QRIS Jajanan Fooddd"
                   style={{
                     width: "100%",

@@ -110,7 +110,7 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
             </div>
           ) : (
             <img
-              src="/qris.svg"
+              src="/gambar/qris.svg"
               alt="QRIS Jajanan Fooddd"
               style={{
                 width: "100%",
