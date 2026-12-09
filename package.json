@@ -11,6 +11,7 @@
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local node_modules/next/dist/bin/next start",
     "test": "vitest run",
     "test:watch": "vitest",
+    "verify:schema": "node scripts/verify-schema.mjs",
     "verify": "npm test && npm run build"
   },
   "dependencies": {
