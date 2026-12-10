@@ -66,7 +66,7 @@ Halaman ini hanya terbuka untuk akun `admin`; kasir yang membuka `/` langsung di
 ## 8. Batasan MVP
 
 - Belum ada shift, modal awal, dan rekap kas (fase 2).
-- Belum ada laporan omzet/terlaris dan riwayat shift (fase 2).
+- Dashboard baru menampilkan ringkasan; rincian omzet per metode bayar, filter periode, topping terlaris, dan riwayat shift menyusul (fase 2).
 - Belum ada void untuk transaksi lunas (fase 2).
 - Tidak ada stok angka; ketersediaan hanya `Tersedia/Habis` yang diatur admin lewat database/menu (CRUD admin menyusul).
 - Tidak ada printer fisik; struk berupa teks yang bisa disalin.
