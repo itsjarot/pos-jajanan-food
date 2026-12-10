@@ -7,6 +7,7 @@ import { ambilRingkasan } from "@/lib/pos/ringkasan";
 
 export const metadata: Metadata = {
   title: "Dashboard · Jajanan Fooddd",
+  alternates: { canonical: "/" },
 };
 
 export const dynamic = "force-dynamic";

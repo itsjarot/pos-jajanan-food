@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { requireRole } from "@/lib/guard";
 import {
   ambilAntreanHariIni,
@@ -5,6 +6,11 @@ import {
   ambilSelesaiHariIni,
 } from "@/lib/pos/katalog";
 import { KasirClient } from "./KasirClient";
+
+export const metadata: Metadata = {
+  title: "Kasir · Jajanan Fooddd",
+  alternates: { canonical: "/kasir" },
+};
 
 export const dynamic = "force-dynamic";
 

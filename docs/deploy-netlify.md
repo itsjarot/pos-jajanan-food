@@ -21,9 +21,13 @@ Di **Site configuration → Environment variables**, tambahkan:
 | `SESSION_SECRET` | teks acak minimal 32 karakter |
 | `SUPABASE_URL` | URL project Supabase |
 | `SUPABASE_SERVICE_KEY` | service_role key Supabase |
+| `SITE_URL` | URL publik situs, mis. `https://kasir-jajanan.netlify.app` (dipakai canonical) |
 
 Jangan menaruh nilai-nilai ini di repo. File `.env` dan `.env.local` sudah
 di-ignore.
+
+> `public/.well-known/security.txt` memuat `Contact: mailto:admin@jajananfooddd.id`.
+> Ganti dengan email asli pemilik sebelum deploy.
 
 ## 2. Deploy
 

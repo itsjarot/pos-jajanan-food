@@ -6,6 +6,7 @@ import { login } from "./actions";
 
 export const metadata: Metadata = {
   title: "Masuk · Jajanan Fooddd",
+  alternates: { canonical: "/login" },
 };
 
 export const dynamic = "force-dynamic";
