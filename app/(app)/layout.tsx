@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { logout } from "@/app/login/actions";
 import { getSession } from "@/lib/guard";
@@ -13,10 +14,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <>
       <aside className="sidebar">
         <div className="brand">
-          <img
+          <Image
             src="/gambar/img_53d30c2fd45c.jpg"
             className="brand-mark"
-            alt="Logo"
+            alt=""
+            width={40}
+            height={40}
+            priority
             style={{ width: 40, height: 40, objectFit: "contain" }}
           />
           <span>Jajanan Fooddd</span>
@@ -41,10 +45,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <div className="topbar-right">
             <span className="connection-pill is-live">SUPABASE TERHUBUNG</span>
             <div className="store-user">
-              <img
+              <Image
                 src="/gambar/img_ef7dc544abab.jpg"
                 className="user-avatar"
-                alt="Akun"
+                alt=""
+                width={32}
+                height={32}
                 style={{ width: 32, height: 32, borderRadius: "50%", objectFit: "cover" }}
               />
               <span>{session.role === "admin" ? "Admin" : "Kasir"}</span>

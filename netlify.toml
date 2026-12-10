@@ -7,3 +7,48 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs@5"
+
+# Cache gambar publik di CDN. next.config.ts menangani `npm start` lokal;
+# entri ini memastikan file di public/ tetap punya cache header di Netlify.
+[[headers]]
+  for = "/gambar/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
+
+# Defence in depth: file sensitif tidak pernah diterbitkan Netlify, tetapi
+# permintaan langsung tetap dijawab 404.
+[[redirects]]
+  from = "/.env*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/.git/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wp-admin/*"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/wp-login.php"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/server-status"
+  to = "/404"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/*.DS_Store"
+  to = "/404"
+  status = 404
+  force = true

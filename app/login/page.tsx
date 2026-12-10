@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/guard";
 import { login } from "./actions";
@@ -36,10 +37,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         style={{ width: "100%", maxWidth: 400, padding: 24 }}
       >
         <div className="brand" style={{ marginBottom: 12 }}>
-          <img
+          <Image
             src="/gambar/img_53d30c2fd45c.jpg"
             alt=""
             className="brand-mark"
+            width={40}
+            height={40}
+            priority
             style={{ width: 40, height: 40, objectFit: "contain" }}
           />
           <span>Jajanan Fooddd</span>
