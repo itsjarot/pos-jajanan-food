@@ -7,9 +7,19 @@
 
 - Buka aplikasi di browser (Chrome/Safari), lalu login.
 - Akun: `admin` atau `kasir`. Password disimpan sebagai environment variable (`ADMIN_PASSWORD`, `KASIR_PASSWORD`); minta ke pemilik jika lupa.
-- Admin dan kasir sama-sama boleh membuat transaksi. Hanya admin yang nanti akan memakai panel laporan (fase 2).
+- Admin dan kasir sama-sama boleh membuat transaksi. Hanya admin yang punya dashboard ringkasan; laporan lengkap (per metode, filter periode) menyusul di fase 2.
 
-## 2. Alur Walk-in
+## 2. Dashboard Admin
+
+Halaman ini hanya terbuka untuk akun `admin`; kasir yang membuka `/` langsung dialihkan ke POS.
+
+- **Pendapatan hari ini / bulan ini** dihitung dari transaksi berstatus `LUNAS` berdasarkan waktu bayar (`paid_at`), bukan waktu pesanan dibuat. Order WA yang masih `BELUM_BAYAR` belum masuk omzet sampai ditandai lunas; order `DIBATALKAN` tidak pernah masuk.
+- **Rata-rata transaksi** = omzet bulan ini dibagi jumlah transaksi lunas bulan ini.
+- **Grafik 7 hari** memakai hari kalender WIB.
+- **Produk terlaris** memakai 30 hari terakhir berdasarkan unit terjual (bukan omzet), maksimal 5 varian.
+- Dashboard belum punya filter periode atau rincian per metode bayar; itu bagian fase 2. Untuk melihat antrean dan riwayat hari ini, buka **Kasir**.
+
+## 3. Alur Walk-in
 
 1. Pilih kategori (Pisang Kembung, Piscok Lumer, Pisang Pasir, Risol, Es Teh).
 2. Pilih varian.
@@ -21,7 +31,7 @@
 6. **Simpan transaksi**. Struk muncul dengan nomor antrean.
 7. Tekan **Salin teks** untuk mengirim ringkasan ke WhatsApp pelanggan.
 
-## 3. Alur Order WA
+## 4. Alur Order WA
 
 **Sudah bayar (transfer/QRIS):**
 1. Input item seperti walk-in.
@@ -34,26 +44,26 @@
 3. Pesanan tetap masuk antrean masak dengan badge `BELUM BAYAR`.
 4. Saat pelanggan tiba, tekan **Bayar** pada baris antrean, pilih metode, lalu **Tandai lunas**.
 
-## 4. Antrean Masak
+## 5. Antrean Masak
 
 - Pesanan baru otomatis masuk **Antrean masak**, urut waktu masuk (FIFO).
 - Setiap baris menampilkan nomor antrean, sumber/nama pemesan, item + topping + catatan, total, dan status bayar.
 - Tekan **Selesai** setelah pesanan diserahkan. Pesanan pindah ke **Selesai hari ini**.
 - Nomor antrean reset setiap hari (WIB). Jika masih ada pesanan dari hari sebelumnya, nomornya diberi tanggal (contoh `#12 · 09/12`).
 
-## 5. Membatalkan Order Belum Bayar
+## 6. Membatalkan Order Belum Bayar
 
 - Hanya order `BELUM BAYAR` yang bisa dibatalkan.
 - Tekan **Batalkan**, isi alasan (opsional, maksimal 250 karakter).
 - Order hilang dari antrean dan tidak dihitung di laporan. Transaksi yang sudah lunas belum bisa di-void di MVP.
 
-## 6. Mengganti Gambar QRIS
+## 7. Mengganti Gambar QRIS
 
 1. Minta gambar QRIS resmi dari mitra.
 2. Simpan sebagai `public/qris.svg` (ganti file placeholder yang ada).
 3. Refresh halaman kasir. Tidak perlu mengubah kode.
 
-## 7. Batasan MVP
+## 8. Batasan MVP
 
 - Belum ada shift, modal awal, dan rekap kas (fase 2).
 - Belum ada laporan omzet/terlaris dan riwayat shift (fase 2).
@@ -61,7 +71,7 @@
 - Tidak ada stok angka; ketersediaan hanya `Tersedia/Habis` yang diatur admin lewat database/menu (CRUD admin menyusul).
 - Tidak ada printer fisik; struk berupa teks yang bisa disalin.
 
-## 8. Jika Data Gagal
+## 9. Jika Data Gagal
 
 - Pastikan koneksi internet booth stabil.
 - Jika muncul pesan “Tidak dapat menghubungi server”, coba lagi setelah beberapa detik. Jangan menutup struk sebelum transaksi tersimpan.

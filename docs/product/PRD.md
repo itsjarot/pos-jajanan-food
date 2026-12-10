@@ -63,13 +63,14 @@ Keduanya memakai satu aplikasi web di booth. Admin tidak lagi read-only di POS.
 6. Struk digital + salin teks WA + antrean FIFO + nomor antrean (§7 R7)
 7. Login admin/kasir; admin boleh operasi POS (§7 R8)
 8. Batalkan order `BELUM_BAYAR` (alasan opsional) agar antrean tidak penuh order mati (§7 R9)
+9. Dashboard admin ringkas: omzet hari ini/bulan ini dari transaksi `LUNAS` berdasarkan `paid_at`, jumlah transaksi, grafik 7 hari, dan 5 varian terlaris 30 hari (§7 R13 sebagai acuan isi)
 
 ### 5.2 Fase 2
 - Shift: modal awal, tutup shift, carry-over, rekap, selisih kas
 - Void transaksi `LUNAS` dengan alasan + audit
 - Admin CRUD kategori/varian/topping + toggle `Tersedia/Habis`
-- Laporan omzet harian/bulanan per metode
-- Laporan menu & topping terlaris dengan filter periode
+- Rincian omzet per metode bayar + filter periode kustom
+- Laporan topping terlaris (dashboard MVP baru menghitung varian)
 - Riwayat rekap shift
 - Halaman `/antrean` read-only untuk tablet/TV terpisah (opsional, data sudah tersedia)
 - Lockout login 5×/15 menit dengan penyimpanan persisten
