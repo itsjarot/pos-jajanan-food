@@ -39,6 +39,7 @@ Checkout bersifat atomik lewat fungsi `buat_transaksi` di database: harga diambi
 - Backend Supabase: katalog 3 lapis (`kategori_menu`, `varian_rasa`, `topping`), `transaksi`, `transaksi_item`, `transaksi_item_topping`, plus RPC `buat_transaksi`, `bayar_transaksi`, `batalkan_transaksi`, `selesaikan_transaksi`. Service key hanya dipakai di server.
 - Peran ditegakkan di server: admin boleh dashboard + kasir, kasir hanya halaman kasir.
 - QRIS berupa gambar statis dari mitra; konfirmasi pembayaran tetap manual oleh kasir.
+- Foto produk per varian disimpan sebagai aset statis di `public/gambar/produk/`; varian tanpa foto memakai placeholder "Foto menyusul".
 - Struk hanya bisa dibuka kembali untuk transaksi yang selesai pada hari berjalan.
 - Belum ada: halaman manajemen produk/menu, stok, riwayat lintas hari, shift, void, printer, diskon/pajak, database pelanggan, integrasi payment gateway, dan lockout login.
 - Non-goals fase ini: multi-outlet, mode offline, dan akun pelanggan.

@@ -1,10 +1,12 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
+import Image from "next/image";
 import { rupiah } from "@/lib/format";
 import { hitungSubtotal } from "@/lib/pos/harga";
 import type { ItemKeranjang } from "@/lib/pos/keranjang";
 import type { Kategori } from "@/lib/pos/types";
+import { gambarProduk } from "@/lib/pos/gambar";
 
 type Props = {
   katalog: Kategori[];
@@ -148,22 +150,46 @@ export function Katalog({ katalog, onTambah }: Props) {
       </div>
 
       <div className="product-grid">
-        {kategori?.varian.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`product-card${
-              item.id === varianId ? " is-selected" : ""
-            }`}
-            aria-pressed={item.id === varianId}
-            onClick={() => pilihVarian(item.id)}
-          >
-            <span className="product-info">
-              <span className="product-name">{item.nama}</span>
-              <span className="product-price">{rupiah(item.harga)}</span>
-            </span>
-          </button>
-        ))}
+        {kategori?.varian.map((item) => {
+          const foto = kategori
+            ? gambarProduk(kategori.nama, item.nama)
+            : null;
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className={`product-card${
+                item.id === varianId ? " is-selected" : ""
+              }`}
+              aria-pressed={item.id === varianId}
+              onClick={() => pilihVarian(item.id)}
+            >
+              {foto ? (
+                <span className="product-photo">
+                  <Image
+                    src={foto}
+                    alt=""
+                    width={512}
+                    height={384}
+                    sizes="(max-width: 620px) 45vw, (max-width: 1279px) 30vw, 180px"
+                  />
+                </span>
+              ) : (
+                <span
+                  className="product-photo product-photo-kosong"
+                  aria-hidden="true"
+                >
+                  Foto menyusul
+                </span>
+              )}
+              <span className="product-info">
+                <span className="product-name">{item.nama}</span>
+                <span className="product-price">{rupiah(item.harga)}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <div className="card mt-16" ref={kartuRincian}>
