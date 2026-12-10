@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <aside className="sidebar" aria-label="Ruang kerja toko">
         <div className="brand">
           <Image
-            src="/gambar/img_53d30c2fd45c.jpg"
+            src="/gambar/logo-jajanan.jpg"
             className="brand-mark"
             alt=""
             width={40}
@@ -48,7 +48,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <div className="topbar-right">
             <div className="store-user">
               <Image
-                src="/gambar/img_ef7dc544abab.jpg"
+                src="/gambar/logo-jajanan.jpg"
                 className="user-avatar"
                 alt=""
                 width={32}

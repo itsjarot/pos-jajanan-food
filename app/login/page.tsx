@@ -29,7 +29,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <section className="card login-card">
         <div className="brand login-brand">
           <Image
-            src="/gambar/img_53d30c2fd45c.jpg"
+            src="/gambar/logo-jajanan.jpg"
             alt=""
             className="brand-mark"
             width={40}
