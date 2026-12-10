@@ -23,7 +23,6 @@ export function PasswordInput() {
           type="button"
           className="password-toggle"
           aria-label={lihat ? "Sembunyikan password" : "Lihat password"}
-          aria-pressed={lihat}
           onClick={() => setLihat((nilai) => !nilai)}
         >
           {lihat ? "Sembunyikan" : "Lihat"}

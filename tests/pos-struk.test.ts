@@ -95,6 +95,57 @@ describe("strukDariKeranjang", () => {
     expect(struk.kembalian).toBe(26000);
   });
 
+  it("memakai kembalian dari server bila tersedia", () => {
+    const struk = strukDariKeranjang({
+      nomorAntrean: 6,
+      total: 24000,
+      items: [itemKeranjang()],
+      sumber: "WALK_IN",
+      namaPemesan: null,
+      statusBayar: "LUNAS",
+      metode: "TUNAI",
+      diterima: 50000,
+      kembalian: 26000,
+      waktu: "2026-12-12T03:04:00.000Z",
+    });
+
+    expect(struk.kembalian).toBe(26000);
+  });
+
+  it("tidak menghitung kembalian negatif", () => {
+    const struk = strukDariKeranjang({
+      nomorAntrean: 6,
+      total: 24000,
+      items: [itemKeranjang()],
+      sumber: "WALK_IN",
+      namaPemesan: null,
+      statusBayar: "LUNAS",
+      metode: "TUNAI",
+      diterima: 10000,
+      waktu: "2026-12-12T03:04:00.000Z",
+    });
+
+    expect(struk.kembalian).toBeNull();
+  });
+
+  it("subtotal baris menjumlah ke total", () => {
+    const item = itemKeranjang();
+    const struk = strukDariKeranjang({
+      nomorAntrean: 4,
+      total: 24000,
+      items: [item],
+      sumber: "WALK_IN",
+      namaPemesan: null,
+      statusBayar: "LUNAS",
+      metode: "TUNAI",
+      waktu: "2026-12-12T03:04:00.000Z",
+    });
+
+    expect(struk.items.reduce((total, baris) => total + baris.subtotal, 0)).toBe(
+      struk.total,
+    );
+  });
+
   it("tidak menghitung kembalian untuk open bill", () => {
     const struk = strukDariKeranjang({
       nomorAntrean: 5,

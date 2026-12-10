@@ -37,7 +37,7 @@ export function KasirClient({
   const [items, setItems] = useState<ItemKeranjang[]>([]);
   const [struk, setStruk] = useState<StrukData | null>(null);
   const [kosongkan, setKosongkan] = useState(false);
-  const [pesan, setPesan] = useState<string | null>(null);
+  const [pesan, setPesan] = useState<{ id: number; teks: string } | null>(null);
   const [undo, setUndo] = useState<{
     items: ItemKeranjang[];
     nama: string;
@@ -67,8 +67,10 @@ export function KasirClient({
 
   function handleTambah(item: Omit<ItemKeranjang, "key">) {
     setItems((prev) => tambahItem(prev, { ...item, key: crypto.randomUUID() }));
-    setUndo(null);
-    setPesan(`${item.varianNama} ditambahkan ke pesanan.`);
+    setPesan({
+      id: Date.now(),
+      teks: `${item.varianNama} ditambahkan ke pesanan.`,
+    });
   }
 
   async function simpan(bayar: PembayaranInput): Promise<string | null> {
@@ -113,6 +115,8 @@ export function KasirClient({
       nomor_antrean: number;
       total: number;
       status_bayar: StatusBayar;
+      kembalian: number | null;
+      paid_at: string | null;
     };
 
     setStruk(
@@ -125,6 +129,8 @@ export function KasirClient({
         statusBayar: hasil.status_bayar,
         metode: bayar.metode ?? null,
         diterima: bayar.diterima ?? null,
+        kembalian: hasil.kembalian ?? null,
+        lunasPada: hasil.paid_at ?? null,
         waktu: new Date().toISOString(),
       }),
     );
@@ -132,6 +138,8 @@ export function KasirClient({
     router.refresh();
     return null;
   }
+
+  const total = totalKeranjang(items);
 
   return (
     <>
@@ -180,7 +188,7 @@ export function KasirClient({
 
       {!undo && pesan ? (
         <div className="toast-undo toast-info" role="status" aria-live="polite">
-          <span>{pesan}</span>
+          <span>{pesan.teks}</span>
         </div>
       ) : null}
 
@@ -189,13 +197,13 @@ export function KasirClient({
         <div className="kasir-side">
           <Keranjang
             items={items}
-            total={totalKeranjang(items)}
+            total={total}
             onUbahQty={(key, qty) => setItems((prev) => ubahQty(prev, key, qty))}
             onHapus={handleHapus}
             onKosongkan={() => setKosongkan(true)}
           />
           <Pembayaran
-            total={totalKeranjang(items)}
+            total={total}
             disabled={items.length === 0}
             onSimpan={simpan}
           />

@@ -42,6 +42,8 @@ type TransaksiBaru = {
   statusBayar: StatusBayar;
   metode: MetodeBayar | null;
   diterima?: number | null;
+  kembalian?: number | null;
+  lunasPada?: string | null;
   waktu: string;
 };
 
@@ -64,6 +66,12 @@ export function strukDariKeranjang(transaksi: TransaksiBaru): StrukData {
   }));
 
   const diterima = transaksi.diterima ?? null;
+  const kembalian =
+    transaksi.kembalian !== undefined
+      ? transaksi.kembalian
+      : diterima !== null && diterima >= transaksi.total
+        ? diterima - transaksi.total
+        : null;
 
   return {
     nomorAntrean: transaksi.nomorAntrean,
@@ -73,10 +81,15 @@ export function strukDariKeranjang(transaksi: TransaksiBaru): StrukData {
     metode: transaksi.metode,
     total: transaksi.total,
     masukPada: transaksi.waktu,
-    lunasPada: transaksi.statusBayar === "LUNAS" ? transaksi.waktu : null,
+    lunasPada:
+      transaksi.lunasPada !== undefined
+        ? transaksi.lunasPada
+        : transaksi.statusBayar === "LUNAS"
+          ? transaksi.waktu
+          : null,
     selesaiPada: null,
     diterima,
-    kembalian: diterima === null ? null : diterima - transaksi.total,
+    kembalian,
     items,
   };
 }

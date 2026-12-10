@@ -16,20 +16,19 @@ type Props = {
   selesai: TransaksiAntrean[];
 };
 
-function labelSumber(transaksi: TransaksiAntrean): string {
-  return transaksi.sumber === "WALK_IN" ? "Walk-in" : "Order WA";
-}
-
 function namaTampil(transaksi: TransaksiAntrean): string {
   if (transaksi.nama_pemesan) return transaksi.nama_pemesan;
   return transaksi.sumber === "WALK_IN" ? "Pelanggan walk-in" : "Order WA";
 }
 
-function nomorTampil(transaksi: TransaksiAntrean): {
+function nomorTampil(
+  transaksi: TransaksiAntrean,
+  hariIni: string,
+): {
   nomor: string;
   tanggal: string | null;
 } {
-  if (transaksi.tanggal_antrean === tanggalWIB(new Date().toISOString())) {
+  if (transaksi.tanggal_antrean === hariIni) {
     return { nomor: `#${transaksi.nomor_antrean}`, tanggal: null };
   }
   const [, bulan, tanggal] = transaksi.tanggal_antrean.split("-");
@@ -62,6 +61,7 @@ export function Antrean({ antrean, selesai }: Props) {
     jenis: "selesai" | "batal";
     transaksi: TransaksiAntrean;
   } | null>(null);
+  const hariIni = tanggalWIB(new Date().toISOString());
 
   async function aksi(url: string, body?: unknown): Promise<string | null> {
     try {
@@ -112,6 +112,7 @@ export function Antrean({ antrean, selesai }: Props) {
           <button
             type="button"
             className="btn btn-primary btn-sm"
+            aria-label={`Bayar order #${transaksi.nomor_antrean}`}
             onClick={() => setBayar(transaksi)}
           >
             Bayar
@@ -121,6 +122,7 @@ export function Antrean({ antrean, selesai }: Props) {
           <button
             type="button"
             className="btn btn-secondary btn-sm"
+            aria-label={`Selesaikan order #${transaksi.nomor_antrean}`}
             onClick={() => setKonfirmasi({ jenis: "selesai", transaksi })}
           >
             Selesai
@@ -130,9 +132,20 @@ export function Antrean({ antrean, selesai }: Props) {
           <button
             type="button"
             className="btn btn-danger btn-sm"
+            aria-label={`Batalkan order #${transaksi.nomor_antrean}`}
             onClick={() => setKonfirmasi({ jenis: "batal", transaksi })}
           >
             Batalkan
+          </button>
+        ) : null}
+        {!bisaBayar(transaksi) ? (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            aria-label={`Lihat struk order #${transaksi.nomor_antrean}`}
+            onClick={() => setLihat(transaksi)}
+          >
+            Lihat struk
           </button>
         ) : null}
       </div>
@@ -140,9 +153,13 @@ export function Antrean({ antrean, selesai }: Props) {
   }
 
   function barisAntrean(transaksi: TransaksiAntrean, jenis: "aktif" | "selesai") {
-    const nomor = nomorTampil(transaksi);
+    const nomor = nomorTampil(transaksi, hariIni);
     return (
-      <article className={`queue-row${jenis === "selesai" ? " is-done" : ""}`} key={transaksi.id}>
+      <article
+        className={`queue-row${jenis === "selesai" ? " is-done" : ""}`}
+        key={transaksi.id}
+        aria-label={`Pesanan ${nomor.nomor} ${namaTampil(transaksi)}`}
+      >
         <div className="queue-nomor">
           <strong>{nomor.nomor}</strong>
           {nomor.tanggal ? <small>{nomor.tanggal}</small> : null}
@@ -190,6 +207,7 @@ export function Antrean({ antrean, selesai }: Props) {
             <button
               type="button"
               className="btn btn-secondary btn-sm"
+              aria-label={`Lihat struk order #${transaksi.nomor_antrean}`}
               onClick={() => setLihat(transaksi)}
             >
               Lihat struk
@@ -234,7 +252,10 @@ export function Antrean({ antrean, selesai }: Props) {
                 <h3>
                   Selesai hari ini <span>{selesai.length}</span>
                 </h3>
-                <p>Struk bisa dibuka lagi sampai tutup toko.</p>
+                <p>
+                  Struk tersimpan sampai pergantian hari.
+                  {selesai.length >= 50 ? " Menampilkan 50 pesanan terbaru." : ""}
+                </p>
               </div>
             </div>
             <div className="queue-list">

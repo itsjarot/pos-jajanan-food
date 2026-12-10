@@ -73,8 +73,8 @@ function mapTransaksi(row: TransaksiRow): TransaksiAntrean {
     created_at: row.created_at,
     paid_at: row.paid_at,
     selesai_at: row.selesai_at,
-    diterima: row.diterima === null ? null : Number(row.diterima),
-    kembalian: row.kembalian === null ? null : Number(row.kembalian),
+    diterima: row.diterima == null ? null : Number(row.diterima),
+    kembalian: row.kembalian == null ? null : Number(row.kembalian),
     items: (row.transaksi_item ?? []).map((item) => ({
       id: item.id,
       nama_kategori: item.nama_kategori,

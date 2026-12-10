@@ -233,7 +233,7 @@ export function Katalog({ katalog, onTambah }: Props) {
       </div>
 
       {kategori?.topping.length ? (
-        <div className="card mt-16" ref={kartuRincian}>
+        <div className="card mt-16">
           <div className="card-header">
             <h2>Topping</h2>
             <span className="panel-caption">Opsional, bisa lebih dari satu</span>
