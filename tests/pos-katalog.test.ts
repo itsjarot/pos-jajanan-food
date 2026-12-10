@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awalHariWIB } from "@/lib/waktu";
+import { awalHariWITA } from "@/lib/waktu";
 import { ambilKatalog, ambilAntreanHariIni, ambilSelesaiHariIni } from "@/lib/pos/katalog";
 
 type Call = { method: string; args: unknown[] };
@@ -101,8 +101,8 @@ describe("ambilAntreanHariIni", () => {
         metode_bayar: "TUNAI",
         total: "17000",
         status_dapur: "DIPROSES",
-        created_at: "2026-12-10T01:00:00+07:00",
-        paid_at: "2026-12-10T01:00:00+07:00",
+        created_at: "2026-12-10T01:00:00+08:00",
+        paid_at: "2026-12-10T01:00:00+08:00",
         transaksi_item: [
           {
             id: "i1",
@@ -154,7 +154,7 @@ describe("ambilSelesaiHariIni", () => {
 
     expect(calls).toContainEqual({ method: "eq", args: ["status_dapur", "SELESAI"] });
     expect(calls).toContainEqual({ method: "neq", args: ["status_bayar", "DIBATALKAN"] });
-    expect(calls).toContainEqual({ method: "gte", args: ["selesai_at", awalHariWIB()] });
+    expect(calls).toContainEqual({ method: "gte", args: ["selesai_at", awalHariWITA()] });
     expect(
       calls.some(
         (call) => call.method === "eq" && call.args[0] === "tanggal_antrean",

@@ -15,7 +15,7 @@ Halaman ini hanya terbuka untuk akun `admin`; kasir yang membuka `/` langsung di
 
 - **Pendapatan hari ini / bulan ini** dihitung dari transaksi berstatus `LUNAS` berdasarkan waktu bayar (`paid_at`), bukan waktu pesanan dibuat. Order WA yang masih `BELUM_BAYAR` belum masuk omzet sampai ditandai lunas; order `DIBATALKAN` tidak pernah masuk.
 - **Rata-rata transaksi** = omzet bulan ini dibagi jumlah transaksi lunas bulan ini.
-- **Grafik 7 hari** memakai hari kalender WIB.
+- **Grafik 7 hari** memakai hari kalender WITA.
 - **Produk terlaris** memakai 30 hari terakhir berdasarkan unit terjual (bukan omzet), maksimal 5 varian.
 - Dashboard belum punya filter periode atau rincian per metode bayar; itu bagian fase 2. Untuk melihat antrean dan riwayat hari ini, buka **Kasir**.
 
@@ -49,7 +49,7 @@ Halaman ini hanya terbuka untuk akun `admin`; kasir yang membuka `/` langsung di
 - Pesanan baru otomatis masuk **Antrean masak**, urut waktu masuk (FIFO).
 - Setiap baris menampilkan nomor antrean, sumber/nama pemesan, item + topping + catatan, total, dan status bayar.
 - Tekan **Selesai** setelah pesanan diserahkan. Pesanan pindah ke **Selesai hari ini**.
-- Nomor antrean reset setiap hari (WIB). Jika masih ada pesanan dari hari sebelumnya, nomornya diberi tanggal (contoh `#12 · 09/12`).
+- Nomor antrean reset setiap hari (WITA). Jika masih ada pesanan dari hari sebelumnya, nomornya diberi tanggal (contoh `#12 · 09/12`).
 
 ## 6. Membatalkan Order Belum Bayar
 

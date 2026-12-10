@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatJamWIB, formatTanggalWIB, rupiah } from "@/lib/format";
+import { formatJamWITA, formatTanggalWITA, rupiah } from "@/lib/format";
 import type { StrukData } from "@/lib/pos/struk";
 import { useDialog } from "@/lib/useDialog";
 
@@ -30,13 +30,13 @@ export function Struk({ transaksi, judul = "Struk pesanan", onTutup }: Props) {
   const [disalin, setDisalin] = useState(false);
   const ref = useDialog(onTutup);
 
-  const jamMasuk = formatJamWIB(transaksi.masukPada);
-  const tanggal = formatTanggalWIB(transaksi.masukPada).split(" ")[0];
+  const jamMasuk = formatJamWITA(transaksi.masukPada);
+  const tanggal = formatTanggalWITA(transaksi.masukPada).split(" ")[0];
   const jamLunas = transaksi.lunasPada
-    ? formatJamWIB(transaksi.lunasPada)
+    ? formatJamWITA(transaksi.lunasPada)
     : null;
   const jamSelesai = transaksi.selesaiPada
-    ? formatJamWIB(transaksi.selesaiPada)
+    ? formatJamWITA(transaksi.selesaiPada)
     : null;
 
   const labelTopping = (item: StrukData["items"][number]) =>

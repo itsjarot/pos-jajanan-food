@@ -7,7 +7,7 @@
 ## Batasan
 
 - Tidak menambah dependency. Tidak mengubah RPC/skema/logika POS.
-- Bahasa Indonesia, Rupiah, WIB.
+- Bahasa Indonesia, Rupiah, WITA.
 - Tampilan warm-paper (theme.css) dipertahankan; hanya hierarki/feedback/aksesibilitas.
 - Verifikasi browser via Playwright MCP di build produksi; screenshot ke /tmp atau .playwright-mcp (git-ignored).
 

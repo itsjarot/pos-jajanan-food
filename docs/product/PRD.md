@@ -47,7 +47,7 @@ Keduanya memakai satu aplikasi web di booth. Admin tidak lagi read-only di POS.
 | D1 | Omzet dan kas dihitung dari **`paid_at`** | Uang diakui saat diterima; open bill lintas hari/shift tetap akurat. |
 | D2 | Order `BELUM_BAYAR`/`DIPROSES` **carry-over** ke shift berikutnya saat shift ditutup | Tidak memaksa void dan tidak memblokir tutup shift. |
 | D3 | Rilis pertama = **MVP inti POS**; shift/void/laporan menyusul | Booth bisa segera dipakai tanpa menunggu seluruh sistem. |
-| D4 | **Nomor antrean** per hari (WIB), tampil di struk dan papan antrean | Memudahkan memanggil pelanggan. |
+| D4 | **Nomor antrean** per hari (WITA), tampil di struk dan papan antrean | Memudahkan memanggil pelanggan. |
 | D5 | **Dua akun tetap** (`admin`, `kasir`); lockout ditunda ke fase 2 | Cukup untuk satu booth; tidak perlu manajemen pengguna. |
 | D6 | Order WA masuk antrean **FIFO berdasarkan waktu input** | Pesanan WA diproses saat itu juga; jadwal ambil dicatat sebagai catatan, bukan pengurut. |
 | D7 | Menu **soft delete** (`aktif=false`) dan transaksi menyimpan snapshot nama/harga | Riwayat tidak berubah saat menu diedit/dinonaktifkan. |
@@ -146,7 +146,7 @@ Sama seperti walk-in, tetapi sumber `Order_WA`, nama pemesan wajib, dan status `
 ### R7. Struk, nomor antrean, dan papan dapur
 1. Setelah simpan, tampilkan struk: identitas outlet (*Jajanan Fooddd — Jl. Pettarani 2*), nomor antrean, sumber, nama pemesan, item/varian/topping/catatan, total, status bayar, metode (jika lunas), jam `HH:MM`.
 2. Sediakan tombol **Salin teks struk** untuk dikirim via WhatsApp.
-3. Nomor antrean berurutan per hari WIB, mulai 1, unik per tanggal; diberikan atomik saat transaksi dibuat.
+3. Nomor antrean berurutan per hari WITA, mulai 1, unik per tanggal; diberikan atomik saat transaksi dibuat.
 4. Transaksi baru berstatus dapur `DIPROSES`; papan antrean mengurutkan FIFO berdasarkan `created_at`.
 5. Menandai `SELESAI` memindahkan transaksi ke riwayat selesai hari ini; status bayar tidak berubah.
 6. Papan antrean menampilkan indikator `LUNAS`/`BELUM BAYAR`.
@@ -226,7 +226,7 @@ Sama seperti walk-in, tetapi sumber `Order_WA`, nama pemesan wajib, dan status `
 
 ## 10. Aturan Bisnis & Edge Cases
 
-1. **Waktu:** semua tanggal/jam memakai Asia/Jakarta; nomor antrean reset pukul 00:00 WIB.
+1. **Waktu:** semua tanggal/jam memakai Asia/Makassar; nomor antrean reset pukul 00:00 WITA.
 2. **Open bill lintas hari:** tetap `BELUM_BAYAR`, tetap di antrean; `paid_at` mengikuti hari pembayaran.
 3. **Carry-over shift (fase 2):** `shift_dibuat_id` tetap shift lama, `shift_dibayar_id` shift saat dibayar; rekap kas memakai `shift_dibayar_id`.
 4. **Stok:** tidak ada angka stok; ketersediaan hanya `Tersedia/Habis`.
@@ -239,7 +239,7 @@ Sama seperti walk-in, tetapi sumber `Order_WA`, nama pemesan wajib, dan status `
 
 - **Perangkat:** phone-first (390px) hingga desktop kasir; target sentuh ≥44px.
 - **Browser:** Chrome/Safari versi terkini; tanpa IE.
-- **Bahasa & format:** Bahasa Indonesia, Rupiah (`Rp 10.000`), WIB.
+- **Bahasa & format:** Bahasa Indonesia, Rupiah (`Rp 10.000`), WITA.
 - **Performa:** subtotal <500 ms; tambah item <1 detik; simpan transaksi ≤3 detik pada koneksi wajar.
 - **Keamanan:** service key Supabase hanya di server; RLS aktif; cookie sesi HttpOnly/SameSite; validasi ulang semua harga dan status di server.
 - **Ketersediaan:** Supabase sebagai sumber data; tidak ada mode offline.

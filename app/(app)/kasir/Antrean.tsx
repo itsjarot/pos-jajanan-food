@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { formatJamWIB, rupiah } from "@/lib/format";
-import { tanggalWIB } from "@/lib/waktu";
+import { formatJamWITA, rupiah } from "@/lib/format";
+import { tanggalWITA } from "@/lib/waktu";
 import type { MetodeBayar, TransaksiAntrean } from "@/lib/pos/types";
 import { bisaBatal, bisaBayar, bisaSelesai } from "@/lib/pos/status";
 import { strukDariTransaksi } from "@/lib/pos/struk";
@@ -61,7 +61,7 @@ export function Antrean({ antrean, selesai }: Props) {
     jenis: "selesai" | "batal";
     transaksi: TransaksiAntrean;
   } | null>(null);
-  const hariIni = tanggalWIB(new Date().toISOString());
+  const hariIni = tanggalWITA(new Date().toISOString());
 
   async function aksi(url: string, body?: unknown): Promise<string | null> {
     try {
@@ -175,8 +175,8 @@ export function Antrean({ antrean, selesai }: Props) {
           <div className="queue-meta">
             <span>
               {jenis === "selesai" && transaksi.selesai_at
-                ? `Selesai ${formatJamWIB(transaksi.selesai_at)}`
-                : `Masuk ${formatJamWIB(transaksi.created_at)}`}
+                ? `Selesai ${formatJamWITA(transaksi.selesai_at)}`
+                : `Masuk ${formatJamWITA(transaksi.created_at)}`}
             </span>
             <span>{jumlahItem(transaksi)} item</span>
           </div>

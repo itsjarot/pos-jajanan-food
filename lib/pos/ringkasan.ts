@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
-import { awalBulanWIB, awalHariWIB } from "@/lib/waktu";
+import { awalBulanWITA, awalHariWITA } from "@/lib/waktu";
 
 type Db = Pick<SupabaseClient, "from">;
 
@@ -23,7 +23,7 @@ export type Ringkasan = {
   terlaris: { nama: string; qty: number }[];
 };
 
-const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+const WITA_OFFSET_MS = 8 * 60 * 60 * 1000;
 const UKURAN_HALAMAN = 1000;
 
 type HasilHalaman = {
@@ -36,8 +36,8 @@ function pad(value: number): string {
 }
 
 function tanggalDari(date: Date): string {
-  const wib = new Date(date.getTime() + WIB_OFFSET_MS);
-  return `${wib.getUTCFullYear()}-${pad(wib.getUTCMonth() + 1)}-${pad(wib.getUTCDate())}`;
+  const wita = new Date(date.getTime() + WITA_OFFSET_MS);
+  return `${wita.getUTCFullYear()}-${pad(wita.getUTCMonth() + 1)}-${pad(wita.getUTCDate())}`;
 }
 
 export function ringkasDari(
@@ -129,7 +129,7 @@ async function ambilSemuaHalaman<T>(
 }
 
 export async function ambilRingkasan(db: Db = getSupabase()): Promise<Ringkasan> {
-  const sejak = awalHariWIB(6) < awalBulanWIB() ? awalHariWIB(6) : awalBulanWIB();
+  const sejak = awalHariWITA(6) < awalBulanWITA() ? awalHariWITA(6) : awalBulanWITA();
 
   const [transaksi, item] = await Promise.all([
     ambilSemuaHalaman<BarisLunas>((dari, sampai) =>
@@ -147,7 +147,7 @@ export async function ambilRingkasan(db: Db = getSupabase()): Promise<Ringkasan>
         .from("transaksi_item")
         .select("nama_kategori,nama_varian,qty,transaksi!inner(status_bayar,paid_at)")
         .eq("transaksi.status_bayar", "LUNAS")
-        .gte("transaksi.paid_at", awalHariWIB(29))
+        .gte("transaksi.paid_at", awalHariWITA(29))
         .order("id", { ascending: true })
         .range(dari, sampai),
     ),

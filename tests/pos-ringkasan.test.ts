@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awalBulanWIB, awalHariWIB } from "@/lib/waktu";
+import { awalBulanWITA, awalHariWITA } from "@/lib/waktu";
 import { ambilRingkasan, ringkasDari } from "@/lib/pos/ringkasan";
 
 type Call = { method: string; args: unknown[] };
@@ -45,7 +45,7 @@ function fakeDb(
   return { db: { from } as never, calls };
 }
 
-const SEKARANG = new Date("2026-12-10T10:00:00+07:00");
+const SEKARANG = new Date("2026-12-10T10:00:00+08:00");
 
 describe("ringkasDari", () => {
   it("mengembalikan nol dan grafik kosong saat belum ada transaksi", () => {
@@ -66,10 +66,10 @@ describe("ringkasDari", () => {
   it("memisahkan omzet hari ini, bulan ini, dan bulan lalu", () => {
     const hasil = ringkasDari(
       [
-        { total: "10000", paid_at: "2026-12-10T09:00:00+07:00" },
-        { total: "5000", paid_at: "2026-12-10T08:00:00+07:00" },
-        { total: "2000", paid_at: "2026-12-09T23:59:00+07:00" },
-        { total: "99999", paid_at: "2026-11-30T23:59:00+07:00" },
+        { total: "10000", paid_at: "2026-12-10T09:00:00+08:00" },
+        { total: "5000", paid_at: "2026-12-10T08:00:00+08:00" },
+        { total: "2000", paid_at: "2026-12-09T23:59:00+08:00" },
+        { total: "99999", paid_at: "2026-11-30T23:59:00+08:00" },
       ],
       [],
       SEKARANG,
@@ -82,8 +82,8 @@ describe("ringkasDari", () => {
     expect(hasil.rataBulan).toBe(5666);
   });
 
-  it("memakai tanggal WIB untuk transaksi malam UTC", () => {
-    // 2026-12-09T18:00Z = 10 Des 2026 01:00 WIB
+  it("memakai tanggal WITA untuk transaksi malam UTC", () => {
+    // 2026-12-09T18:00Z = 10 Des 2026 01:00 WITA
     const hasil = ringkasDari(
       [{ total: 25000, paid_at: "2026-12-09T18:00:00Z" }],
       [],
@@ -99,8 +99,8 @@ describe("ringkasDari", () => {
     });
   });
 
-  it("memasukkan transaksi 1 Desember dini hari WIB ke bulan berjalan", () => {
-    // 2026-11-30T17:00Z = 1 Des 2026 00:00 WIB
+  it("memasukkan transaksi 1 Desember dini hari WITA ke bulan berjalan", () => {
+    // 2026-11-30T17:00Z = 1 Des 2026 00:00 WITA
     const hasil = ringkasDari(
       [{ total: 40000, paid_at: "2026-11-30T17:00:00Z" }],
       [],
@@ -115,8 +115,8 @@ describe("ringkasDari", () => {
   it("menempatkan transaksi ke bucket 7 hari dengan label dd/mm", () => {
     const hasil = ringkasDari(
       [
-        { total: 15000, paid_at: "2026-12-10T09:00:00+07:00" },
-        { total: 2000, paid_at: "2026-12-04T21:00:00+07:00" },
+        { total: 15000, paid_at: "2026-12-10T09:00:00+08:00" },
+        { total: 2000, paid_at: "2026-12-04T21:00:00+08:00" },
       ],
       [],
       SEKARANG,
@@ -176,7 +176,7 @@ describe("ringkasDari", () => {
   it("mengabaikan baris dengan paid_at tidak valid", () => {
     const hasil = ringkasDari(
       [
-        { total: 10000, paid_at: "2026-12-10T09:00:00+07:00" },
+        { total: 10000, paid_at: "2026-12-10T09:00:00+08:00" },
         { total: 5000, paid_at: "bukan-tanggal" },
       ],
       [],
@@ -206,7 +206,7 @@ describe("ambilRingkasan", () => {
     expect(calls).toContainEqual({ method: "eq", args: ["status_bayar", "LUNAS"] });
     expect(calls).toContainEqual({
       method: "gte",
-      args: ["paid_at", awalHariWIB(6) < awalBulanWIB() ? awalHariWIB(6) : awalBulanWIB()],
+      args: ["paid_at", awalHariWITA(6) < awalBulanWITA() ? awalHariWITA(6) : awalBulanWITA()],
     });
 
     expect(calls).toContainEqual({ method: "from", args: ["transaksi_item"] });
@@ -223,7 +223,7 @@ describe("ambilRingkasan", () => {
     });
     expect(calls).toContainEqual({
       method: "gte",
-      args: ["transaksi.paid_at", awalHariWIB(29)],
+      args: ["transaksi.paid_at", awalHariWITA(29)],
     });
   });
 

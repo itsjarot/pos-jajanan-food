@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
-import { awalHariWIB } from "@/lib/waktu";
+import { awalHariWITA } from "@/lib/waktu";
 import type {
   Kategori,
   MetodeBayar,
@@ -146,7 +146,7 @@ export async function ambilSelesaiHariIni(
     .select(TRANSAKSI_SELECT)
     .eq("status_dapur", "SELESAI")
     .neq("status_bayar", "DIBATALKAN")
-    .gte("selesai_at", awalHariWIB())
+    .gte("selesai_at", awalHariWITA())
     .order("selesai_at", { ascending: false })
     .limit(50);
 

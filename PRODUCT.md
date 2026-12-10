@@ -31,7 +31,7 @@ Checkout bersifat atomik lewat fungsi `buat_transaksi` di database: harga diambi
 - **Antrean masuk:** menampilkan pesanan `DIPROSES` dengan nomor, pemesan, item, status bayar, dan aksi Bayar/Selesai/Batalkan.
 - **Selesai hari ini:** pesanan yang sudah diserahkan; struknya bisa dibuka lagi sampai tutup toko.
 - **Dashboard admin:** pendapatan hari ini/bulan ini, rata-rata transaksi, grafik 7 hari, dan 5 produk terlaris 30 hari.
-- Antarmuka Bahasa Indonesia, mata uang Rupiah, dan zona waktu Asia/Jakarta.
+- Antarmuka Bahasa Indonesia, mata uang Rupiah, dan zona waktu WITA (Asia/Makassar).
 
 ## Capabilities and Constraints
 

@@ -64,7 +64,7 @@ lib/
   guard.ts                   getSession / requireRole / cookie
   headers.ts                 header keamanan + CSP
   supabase.ts                service client (server-only)
-  waktu.ts, format.ts        WIB + format rupiah/tanggal
+  waktu.ts, format.ts        WITA + format rupiah/tanggal
   pos/                       harga, validasi, transaksi, katalog, ringkasan
   types.ts
 proxy.ts                     pintu pertama (sesi, peran, CSP, HTTPS)

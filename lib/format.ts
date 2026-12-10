@@ -4,7 +4,7 @@ export function rupiah(value: number | string | null | undefined): string {
 }
 
 const FORMAT_WAKTU = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Jakarta",
+  timeZone: "Asia/Makassar",
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
@@ -14,19 +14,19 @@ const FORMAT_WAKTU = new Intl.DateTimeFormat("en-GB", {
 });
 
 const FORMAT_JAM = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "Asia/Jakarta",
+  timeZone: "Asia/Makassar",
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23",
 });
 
-export function formatTanggalWIB(iso: string): string {
+export function formatTanggalWITA(iso: string): string {
   const parts = FORMAT_WAKTU.formatToParts(new Date(iso));
   const get = (type: string) =>
     parts.find((part) => part.type === type)?.value ?? "";
   return `${get("day")}/${get("month")}/${get("year")} ${get("hour")}:${get("minute")}`;
 }
 
-export function formatJamWIB(iso: string): string {
+export function formatJamWITA(iso: string): string {
   return FORMAT_JAM.format(new Date(iso));
 }
