@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { decideAccess } from "@/lib/access";
+import { asetPublik, decideAccess } from "@/lib/access";
 import { COOKIE_NAME, verifySession } from "@/lib/auth";
-import { bangunCsp, perluRedirectHttps } from "@/lib/headers";
+import { bangunCsp, buatUrlHttps, perluRedirectHttps } from "@/lib/headers";
 
 function buatNonce(): string {
   return crypto.randomUUID().replace(/-/g, "");
@@ -9,18 +9,23 @@ function buatNonce(): string {
 
 export async function proxy(request: NextRequest) {
   const isProd = process.env.NODE_ENV === "production";
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
 
   if (
     perluRedirectHttps({
       isProd,
       protokol: request.headers.get("x-forwarded-proto"),
-      host: request.headers.get("host"),
+      host,
     })
   ) {
-    const tujuan = request.nextUrl.clone();
-    tujuan.protocol = "https:";
-    return NextResponse.redirect(tujuan, 307);
+    const tujuan = buatUrlHttps(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      host,
+    );
+    if (tujuan) return NextResponse.redirect(tujuan, 307);
   }
+
+  if (asetPublik(request.nextUrl.pathname)) return NextResponse.next();
 
   const token = request.cookies.get(COOKIE_NAME)?.value;
   const session = token ? await verifySession(token) : null;
@@ -52,7 +57,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon\\.ico|icon\\.svg|robots\\.txt|security\\.txt|\\.well-known|gambar/).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };

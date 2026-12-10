@@ -15,8 +15,8 @@
   [headers.values]
     Cache-Control = "public, max-age=86400, stale-while-revalidate=604800"
 
-# Defence in depth: file sensitif tidak pernah diterbitkan Netlify, tetapi
-# permintaan langsung tetap dijawab 404.
+# Defence in depth: file sensitif tidak pernah diterbitkan Netlify. Aturan ini
+# menjawab 404; verifikasi setelah deploy (lihat docs/deploy-netlify.md).
 [[redirects]]
   from = "/.env*"
   to = "/404"
@@ -43,12 +43,6 @@
 
 [[redirects]]
   from = "/server-status"
-  to = "/404"
-  status = 404
-  force = true
-
-[[redirects]]
-  from = "/*.DS_Store"
   to = "/404"
   status = 404
   force = true

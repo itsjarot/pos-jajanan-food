@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { cacheAsetGambar, headerKeamanan } from "./lib/headers";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
     return [
       {

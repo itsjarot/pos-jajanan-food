@@ -16,6 +16,21 @@ export function posAccess(session: Session | null): PosAccess {
   return session ? "ok" : "unauthorized";
 }
 
+const EKSTENSI_ASET =
+  /\.(?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|webmanifest|woff2?|map)$/i;
+
+/**
+ * Aset publik (gambar, metadata, berkas statis) tidak boleh melewati
+ * allowlist halaman; kalau tidak, file baru akan ter-redirect ke login.
+ */
+export function asetPublik(pathname: string): boolean {
+  return (
+    pathname.startsWith("/gambar/") ||
+    pathname.startsWith("/.well-known/") ||
+    EKSTENSI_ASET.test(pathname)
+  );
+}
+
 export function decideAccess(
   pathname: string,
   session: Session | null,

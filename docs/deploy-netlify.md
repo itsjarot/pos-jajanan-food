@@ -26,8 +26,9 @@ Di **Site configuration → Environment variables**, tambahkan:
 Jangan menaruh nilai-nilai ini di repo. File `.env` dan `.env.local` sudah
 di-ignore.
 
-> `public/.well-known/security.txt` memuat `Contact: mailto:admin@jajananfooddd.id`.
-> Ganti dengan email asli pemilik sebelum deploy.
+> `public/.well-known/security.txt` masih memakai placeholder
+> `Contact: mailto:security@example.com`. Ganti dengan email asli pemilik
+> sebelum deploy. `Expires` harus diperbarui minimal setahun sekali.
 
 ## 2. Deploy
 
@@ -38,9 +39,26 @@ di-ignore.
    - plugin: `@netlify/plugin-nextjs`
    - Node: 22
 3. Simpan environment variables dari langkah 1, lalu deploy.
-4. Buka URL situs. Tanpa login, semua halaman harus dialihkan ke `/login`.
+4. Di **Domain management → HTTPS**, aktifkan **Force HTTPS**.
+5. Buka URL situs. Tanpa login, semua halaman harus dialihkan ke `/login`.
 
-## 3. Uji manual setelah deploy
+## 3. Verifikasi header setelah deploy
+
+Jalankan dari terminal:
+
+```bash
+curl -sI https://<situs>/login | grep -iE "content-security-policy|strict-transport|permissions-policy"
+curl -sI https://<situs>/gambar/qris.svg | grep -i cache-control
+curl -s -o /dev/null -w "%{http_code}\n" https://<situs>/.well-known/security.txt
+curl -s -o /dev/null -w "%{http_code}\n" https://<situs>/.env.local
+```
+
+Harapan: CSP memuat `nonce-…`, HSTS dan Permissions-Policy ada, cache gambar
+`max-age=86400`, security.txt `200`, dan `.env.local` `404` (bukan `303`).
+`/.env*`, `/.git/*`, dan `/wp-*` ditangani `netlify.toml`; kalau Netlify belum
+menerapkannya, laporkan dan tambahkan aturan di dashboard.
+
+## 4. Uji manual setelah deploy
 
 Tes yang memutasi data hanya dilakukan setelah situs live. Urutannya:
 
@@ -58,7 +76,7 @@ Tes yang memutasi data hanya dilakukan setelah situs live. Urutannya:
    antrean dan tidak masuk omzet.
 8. Logout → kembali ke `/login`.
 
-## 4. Operasional
+## 5. Operasional
 
 - **Ganti password**: ubah environment variable di Netlify, lalu redeploy.
 - **Batalkan semua sesi**: ganti `SESSION_SECRET`, lalu redeploy.
@@ -68,7 +86,7 @@ Tes yang memutasi data hanya dilakukan setelah situs live. Urutannya:
   hari biasanya aman.
 - **Netlify Free** memakai kuota kredit; cek pemakaian di dashboard.
 
-## 5. Lokal
+## 6. Lokal
 
 ```bash
 cp .env.local.example .env.local

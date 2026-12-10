@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { asetPublik } from "@/lib/access";
 import {
   bangunCsp,
+  buatUrlHttps,
   cacheAsetGambar,
   headerKeamanan,
   perluRedirectHttps,
@@ -87,5 +89,33 @@ describe("perluRedirectHttps", () => {
         host: "kasir.netlify.app",
       }),
     ).toBe(true);
+  });
+});
+
+describe("buatUrlHttps", () => {
+  it("membangun URL dari host publik", () => {
+    expect(
+      buatUrlHttps("/kasir?denied=1", "kasir.netlify.app")?.toString(),
+    ).toBe("https://kasir.netlify.app/kasir?denied=1");
+  });
+
+  it("menolak host yang tidak valid", () => {
+    expect(buatUrlHttps("/", "evil.com/../x")).toBeNull();
+    expect(buatUrlHttps("/", null)).toBeNull();
+  });
+});
+
+describe("asetPublik", () => {
+  it("mengizinkan aset statis dan metadata", () => {
+    expect(asetPublik("/icon.svg")).toBe(true);
+    expect(asetPublik("/robots.txt")).toBe(true);
+    expect(asetPublik("/.well-known/security.txt")).toBe(true);
+    expect(asetPublik("/gambar/qris.svg")).toBe(true);
+  });
+
+  it("tidak menganggap halaman dan API sebagai aset publik", () => {
+    expect(asetPublik("/kasir")).toBe(false);
+    expect(asetPublik("/produk")).toBe(false);
+    expect(asetPublik("/api/transaksi")).toBe(false);
   });
 });

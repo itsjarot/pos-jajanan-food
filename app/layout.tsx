@@ -23,8 +23,16 @@ const fraunces = Fraunces({
   display: "swap",
 });
 
+function basisMetadata(): URL {
+  try {
+    return new URL(process.env.SITE_URL ?? "http://localhost:3000");
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: basisMetadata(),
   title: "Kasir · Jajanan Fooddd",
   description: "Sistem kasir Jajanan Fooddd",
   robots: { index: false, follow: false },

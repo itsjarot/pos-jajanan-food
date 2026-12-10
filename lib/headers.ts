@@ -16,7 +16,7 @@ export function bangunCsp(nonce: string | null, isDev: boolean): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -69,4 +69,17 @@ export function perluRedirectHttps(input: {
 }): boolean {
   if (!input.isProd || input.protokol !== "http") return false;
   return !hostLokal(input.host);
+}
+
+/** Bangun URL https dari host publik yang sudah lolos validasi sederhana. */
+export function buatUrlHttps(
+  pathDanQuery: string,
+  host: string | null | undefined,
+): URL | null {
+  if (!host || !/^[a-z0-9.-]+(:\d+)?$/i.test(host)) return null;
+  try {
+    return new URL(pathDanQuery, `https://${host}`);
+  } catch {
+    return null;
+  }
 }

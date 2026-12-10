@@ -1,12 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { config } from "@/proxy";
+import { asetPublik } from "@/lib/access";
 
 const matcher = new RegExp(`^${config.matcher[0]}$`);
 
 describe("aset statis POS", () => {
-  it("gambar QRIS berada di prefix yang dikecualikan middleware", () => {
-    expect(matcher.test("/gambar/qris.svg")).toBe(false);
+  it("gambar QRIS melewati allowlist halaman sebagai aset publik", () => {
+    expect(matcher.test("/gambar/qris.svg")).toBe(true);
+    expect(asetPublik("/gambar/qris.svg")).toBe(true);
     expect(matcher.test("/kasir")).toBe(true);
   });
 
