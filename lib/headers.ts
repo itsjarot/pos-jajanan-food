@@ -54,9 +54,19 @@ export function cacheAsetGambar(): Header {
   };
 }
 
+function hostLokal(host: string | null | undefined): boolean {
+  if (!host) return false;
+  const nama = host.startsWith("[")
+    ? host.slice(1, host.indexOf("]"))
+    : host.split(":")[0];
+  return nama === "localhost" || nama === "127.0.0.1" || nama === "::1";
+}
+
 export function perluRedirectHttps(input: {
   isProd: boolean;
   protokol: string | null;
+  host?: string | null;
 }): boolean {
-  return input.isProd && input.protokol === "http";
+  if (!input.isProd || input.protokol !== "http") return false;
+  return !hostLokal(input.host);
 }

@@ -72,4 +72,20 @@ describe("perluRedirectHttps", () => {
     expect(perluRedirectHttps({ isProd: false, protokol: "http" })).toBe(false);
     expect(perluRedirectHttps({ isProd: true, protokol: null })).toBe(false);
   });
+
+  it("tidak mengalihkan host lokal saat uji produksi", () => {
+    expect(
+      perluRedirectHttps({ isProd: true, protokol: "http", host: "localhost:3000" }),
+    ).toBe(false);
+    expect(
+      perluRedirectHttps({ isProd: true, protokol: "http", host: "127.0.0.1:3000" }),
+    ).toBe(false);
+    expect(
+      perluRedirectHttps({
+        isProd: true,
+        protokol: "http",
+        host: "kasir.netlify.app",
+      }),
+    ).toBe(true);
+  });
 });
