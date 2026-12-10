@@ -24,10 +24,13 @@ describe("decideAccess", () => {
     expect(decideAccess("/login", kasir)).toEqual({ type: "redirect", to: "/kasir" });
   });
 
-  it("mengizinkan admin dan kasir membuka halaman POS", () => {
+  it("mengizinkan admin membuka dashboard dan kasir", () => {
     expect(decideAccess("/", admin)).toEqual({ type: "allow" });
-    expect(decideAccess("/", kasir)).toEqual({ type: "allow" });
     expect(decideAccess("/kasir", admin)).toEqual({ type: "allow" });
+  });
+
+  it("mengalihkan kasir dari dashboard ke POS", () => {
+    expect(decideAccess("/", kasir)).toEqual({ type: "redirect", to: "/kasir" });
     expect(decideAccess("/kasir", kasir)).toEqual({ type: "allow" });
   });
 
@@ -70,6 +73,7 @@ describe("safeNext", () => {
     expect(safeNext("/kasir", "admin")).toBe("/kasir");
     expect(safeNext("/kasir", "kasir")).toBe("/kasir");
     expect(safeNext("/", "admin")).toBe("/");
+    expect(safeNext("/", "kasir")).toBeNull();
   });
 
   it("menolak URL eksternal dan path lama", () => {

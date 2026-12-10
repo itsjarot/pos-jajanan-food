@@ -7,7 +7,7 @@ export type AccessDecision =
   | { type: "forbidden" };
 
 const ADMIN_PAGES = ["/", "/kasir"];
-const KASIR_PAGES = ["/", "/kasir"];
+const KASIR_PAGES = ["/kasir"];
 const API_PREFIXES = ["/api/transaksi", "/api/antrean"];
 
 export type PosAccess = "ok" | "unauthorized";

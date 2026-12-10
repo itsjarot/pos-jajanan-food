@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 
 const LABELS: Record<string, string> = {
-  "/": "Kasir",
+  "/": "Dashboard",
   "/kasir": "Kasir",
 };
 
