@@ -2,7 +2,7 @@
 
 import { rupiah } from "@/lib/format";
 import { hitungSubtotal } from "@/lib/pos/harga";
-import type { ItemKeranjang } from "@/lib/pos/keranjang";
+import { ringkasKeranjang, type ItemKeranjang } from "@/lib/pos/keranjang";
 
 type Props = {
   items: ItemKeranjang[];
@@ -19,12 +19,18 @@ export function Keranjang({
   onHapus,
   onKosongkan,
 }: Props) {
+  const ringkas = ringkasKeranjang(items);
+  const labelJumlah =
+    ringkas.jenis === 0 ? "0 item" : `${ringkas.jenis} jenis · ${ringkas.item} item`;
+
   return (
-    <aside className="card order-summary">
+    <aside className="card order-summary" aria-label="Pesanan">
       <div className="card-header order-header">
         <div>
           <h2>Pesanan</h2>
-          <span className="panel-caption">{items.length} item</span>
+          <span className="panel-caption" aria-live="polite">
+            {labelJumlah}
+          </span>
         </div>
         <span className="order-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24">

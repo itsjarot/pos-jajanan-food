@@ -38,10 +38,7 @@ export default async function KasirPage({ searchParams }: KasirPageProps) {
             Pilih kategori, varian, dan topping, lalu simpan transaksi.
           </p>
         </div>
-        <span className="page-context">
-          <span className="context-dot" />
-          Terminal penjualan
-        </span>
+        <span className="page-context">Terminal penjualan</span>
       </div>
 
       {denied ? (

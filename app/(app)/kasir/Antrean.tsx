@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { rupiah } from "@/lib/format";
+import { formatJamWIB, rupiah } from "@/lib/format";
 import { tanggalWIB } from "@/lib/waktu";
 import type { MetodeBayar, TransaksiAntrean } from "@/lib/pos/types";
 import { bisaBatal, bisaBayar, bisaSelesai } from "@/lib/pos/status";
+import { strukDariTransaksi } from "@/lib/pos/struk";
 import { BayarDialog } from "./BayarDialog";
 import { KonfirmasiDialog } from "./KonfirmasiDialog";
+import { Struk } from "./Struk";
 
 type Props = {
   antrean: TransaksiAntrean[];
@@ -15,31 +17,47 @@ type Props = {
 };
 
 function labelSumber(transaksi: TransaksiAntrean): string {
-  const sumber = transaksi.sumber === "WALK_IN" ? "Walk-in" : "Order WA";
-  return transaksi.nama_pemesan ? `${sumber} · ${transaksi.nama_pemesan}` : sumber;
+  return transaksi.sumber === "WALK_IN" ? "Walk-in" : "Order WA";
 }
 
-function labelNomor(transaksi: TransaksiAntrean): string {
+function namaTampil(transaksi: TransaksiAntrean): string {
+  if (transaksi.nama_pemesan) return transaksi.nama_pemesan;
+  return transaksi.sumber === "WALK_IN" ? "Pelanggan walk-in" : "Order WA";
+}
+
+function nomorTampil(transaksi: TransaksiAntrean): {
+  nomor: string;
+  tanggal: string | null;
+} {
   if (transaksi.tanggal_antrean === tanggalWIB(new Date().toISOString())) {
-    return `#${transaksi.nomor_antrean}`;
+    return { nomor: `#${transaksi.nomor_antrean}`, tanggal: null };
   }
   const [, bulan, tanggal] = transaksi.tanggal_antrean.split("-");
-  return `#${transaksi.nomor_antrean} · ${tanggal}/${bulan}`;
+  return { nomor: `#${transaksi.nomor_antrean}`, tanggal: `${tanggal}/${bulan}` };
+}
+
+function jumlahItem(transaksi: TransaksiAntrean): number {
+  return transaksi.items.reduce((total, item) => total + item.qty, 0);
+}
+
+function labelStatus(transaksi: TransaksiAntrean): string {
+  return transaksi.status_bayar === "LUNAS" ? "Lunas" : "Belum bayar";
 }
 
 function barisItem(transaksi: TransaksiAntrean): string[] {
   return transaksi.items.map((item) => {
     const topping = item.topping.length
-      ? ` + ${item.topping.map((t) => t.nama).join(", ")}`
+      ? ` · ${item.topping.map((t) => t.nama).join(", ")}`
       : "";
     const catatan = item.catatan ? ` (${item.catatan})` : "";
-    return `${item.qty}x ${item.nama_varian}${topping}${catatan}`;
+    return `${item.qty}× ${item.nama_varian}${topping}${catatan}`;
   });
 }
 
 export function Antrean({ antrean, selesai }: Props) {
   const router = useRouter();
   const [bayar, setBayar] = useState<TransaksiAntrean | null>(null);
+  const [lihat, setLihat] = useState<TransaksiAntrean | null>(null);
   const [konfirmasi, setKonfirmasi] = useState<{
     jenis: "selesai" | "batal";
     transaksi: TransaksiAntrean;
@@ -89,7 +107,7 @@ export function Antrean({ antrean, selesai }: Props) {
 
   function aksiTransaksi(transaksi: TransaksiAntrean) {
     return (
-      <div className="table-actions">
+      <div className="queue-aksi">
         {bisaBayar(transaksi) ? (
           <button
             type="button"
@@ -121,11 +139,72 @@ export function Antrean({ antrean, selesai }: Props) {
     );
   }
 
+  function barisAntrean(transaksi: TransaksiAntrean, jenis: "aktif" | "selesai") {
+    const nomor = nomorTampil(transaksi);
+    return (
+      <article className={`queue-row${jenis === "selesai" ? " is-done" : ""}`} key={transaksi.id}>
+        <div className="queue-nomor">
+          <strong>{nomor.nomor}</strong>
+          {nomor.tanggal ? <small>{nomor.tanggal}</small> : null}
+        </div>
+
+        <div className="queue-isi">
+          <div className="queue-atas">
+            <strong>{namaTampil(transaksi)}</strong>
+            {transaksi.sumber === "ORDER_WA" && transaksi.nama_pemesan ? (
+              <span className="queue-sumber">Order WA</span>
+            ) : null}
+          </div>
+          <div className="queue-meta">
+            <span>
+              {jenis === "selesai" && transaksi.selesai_at
+                ? `Selesai ${formatJamWIB(transaksi.selesai_at)}`
+                : `Masuk ${formatJamWIB(transaksi.created_at)}`}
+            </span>
+            <span>{jumlahItem(transaksi)} item</span>
+          </div>
+
+          {jenis === "aktif" ? (
+            <ul className="queue-items">
+              {barisItem(transaksi).map((baris, index) => (
+                <li key={index}>{baris}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+
+        <div className="queue-sisi">
+          <span
+            className={`badge ${
+              transaksi.status_bayar === "LUNAS"
+                ? "badge-success"
+                : "badge-warning"
+            }`}
+          >
+            {labelStatus(transaksi)}
+          </span>
+          <strong className="queue-total">{rupiah(transaksi.total)}</strong>
+          {jenis === "aktif" ? (
+            aksiTransaksi(transaksi)
+          ) : (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setLihat(transaksi)}
+            >
+              Lihat struk
+            </button>
+          )}
+        </div>
+      </article>
+    );
+  }
+
   return (
-    <section className="card mt-16">
+    <section className="card mt-16 queue-card">
       <div className="card-header">
         <div>
-          <h2>Antrean masak</h2>
+          <h2>Antrean masuk</h2>
           <span className="panel-caption" role="status" aria-live="polite">
             {antrean.length} pesanan diproses · urut waktu masuk
           </span>
@@ -133,68 +212,35 @@ export function Antrean({ antrean, selesai }: Props) {
       </div>
       <div className="card-body">
         {antrean.length === 0 ? (
-          <p className="empty-state">Belum ada pesanan yang diproses.</p>
+          <p className="queue-empty">
+            <span className="queue-empty-mark" aria-hidden="true">
+              ✓
+            </span>
+            <span>
+              <strong>Belum ada antrean masuk</strong>
+              <small>Pesanan baru akan muncul di sini.</small>
+            </span>
+          </p>
         ) : (
-          antrean.map((transaksi) => (
-            <article className="summary-item" key={transaksi.id}>
-              <div className="summary-row">
-                <span>
-                  <strong>{labelNomor(transaksi)}</strong> ·{" "}
-                  {labelSumber(transaksi)}
-                </span>
-                <span
-                  className={`badge ${
-                    transaksi.status_bayar === "LUNAS"
-                      ? "badge-success"
-                      : "badge-warning"
-                  }`}
-                >
-                  {transaksi.status_bayar}
-                </span>
-              </div>
-              <div style={{ display: "grid", gap: 4, margin: "4px 0 8px" }}>
-                {barisItem(transaksi).map((baris, index) => (
-                  <span key={index} className="text-muted" style={{ fontSize: 12 }}>
-                    {baris}
-                  </span>
-                ))}
-                <span className="text-muted" style={{ fontSize: 12 }}>
-                  Total {rupiah(transaksi.total)}
-                </span>
-              </div>
-              {aksiTransaksi(transaksi)}
-            </article>
-          ))
+          <div className="queue-list">
+            {antrean.map((transaksi) => barisAntrean(transaksi, "aktif"))}
+          </div>
         )}
 
         {selesai.length > 0 ? (
-          <details className="mt-16">
-            <summary style={{ cursor: "pointer", fontSize: 12, fontWeight: 600 }}>
-              Selesai hari ini ({selesai.length})
-            </summary>
-            <div style={{ marginTop: 8 }}>
-              {selesai.map((transaksi) => (
-                <div className="summary-item" key={transaksi.id}>
-                  <div className="summary-row">
-                    <span>
-                      <strong>{labelNomor(transaksi)}</strong> ·{" "}
-                      {labelSumber(transaksi)}
-                    </span>
-                    <span
-                      className={`badge ${
-                        transaksi.status_bayar === "LUNAS"
-                          ? "badge-success"
-                          : "badge-warning"
-                      }`}
-                    >
-                      {transaksi.status_bayar}
-                    </span>
-                  </div>
-                  {aksiTransaksi(transaksi)}
-                </div>
-              ))}
+          <div className="queue-selesai">
+            <div className="queue-selesai-head">
+              <div>
+                <h3>
+                  Selesai hari ini <span>{selesai.length}</span>
+                </h3>
+                <p>Struk bisa dibuka lagi sampai tutup toko.</p>
+              </div>
             </div>
-          </details>
+            <div className="queue-list">
+              {selesai.map((transaksi) => barisAntrean(transaksi, "selesai"))}
+            </div>
+          </div>
         ) : null}
       </div>
 
@@ -203,6 +249,13 @@ export function Antrean({ antrean, selesai }: Props) {
           transaksi={bayar}
           onBayar={(metode, diterima) => bayarOpen(bayar.id, metode, diterima)}
           onTutup={() => setBayar(null)}
+        />
+      ) : null}
+
+      {lihat ? (
+        <Struk
+          transaksi={strukDariTransaksi(lihat)}
+          onTutup={() => setLihat(null)}
         />
       ) : null}
 
@@ -215,7 +268,7 @@ export function Antrean({ antrean, selesai }: Props) {
           }
           deskripsi={
             konfirmasi.jenis === "selesai"
-              ? "Pastikan pesanan sudah diserahkan ke pelanggan."
+              ? "Pastikan pesanan sudah diserahkan ke pelanggan. Struk tetap bisa dibuka dari daftar selesai."
               : "Order akan dihapus dari antrean dan tidak masuk omzet."
           }
           labelKonfirmasi={

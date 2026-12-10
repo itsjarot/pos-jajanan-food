@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatTanggalWIB, rupiah } from "@/lib/format";
+import { formatJamWIB, formatTanggalWIB, rupiah } from "@/lib/format";
 
 describe("format", () => {
   it("memformat rupiah dengan titik ribuan", () => {
@@ -12,5 +12,10 @@ describe("format", () => {
   it("memformat tanggal dalam WIB", () => {
     expect(formatTanggalWIB("2026-12-06T14:30:00Z")).toBe("06/12/2026 21:30");
     expect(formatTanggalWIB("2026-12-06T17:05:00Z")).toBe("07/12/2026 00:05");
+  });
+
+  it("memformat jam WIB dua digit", () => {
+    expect(formatJamWIB("2026-12-06T14:30:00Z")).toBe("21:30");
+    expect(formatJamWIB("2026-12-06T17:05:00Z")).toBe("00:05");
   });
 });

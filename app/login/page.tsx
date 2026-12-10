@@ -3,6 +3,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/guard";
 import { login } from "./actions";
+import { PasswordInput } from "./PasswordInput";
 
 export const metadata: Metadata = {
   title: "Masuk · Jajanan Fooddd",
@@ -24,20 +25,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const next = params.next ?? "";
 
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        display: "grid",
-        placeItems: "center",
-        padding: 24,
-        background: "var(--paper, #f6f1ea)",
-      }}
-    >
-      <section
-        className="card"
-        style={{ width: "100%", maxWidth: 400, padding: 24 }}
-      >
-        <div className="brand" style={{ marginBottom: 12 }}>
+    <main className="login-page">
+      <section className="card login-card">
+        <div className="brand login-brand">
           <Image
             src="/gambar/img_53d30c2fd45c.jpg"
             alt=""
@@ -75,19 +65,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               required
             />
           </div>
-          <div className="form-group mb-16">
-            <label className="form-label" htmlFor="password">
-              Password
-            </label>
-            <input
-              className="form-control"
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
-          </div>
+          <PasswordInput />
           <button className="btn btn-primary btn-block">Masuk</button>
         </form>
       </section>

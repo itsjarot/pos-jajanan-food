@@ -133,7 +133,6 @@ export default async function DashboardPage() {
               <h2>Pergerakan pendapatan</h2>
               <span className="panel-caption">7 hari kalender terakhir</span>
             </div>
-            <span className="chart-legend">Pendapatan</span>
           </div>
 
           {totalTujuhHari ? (

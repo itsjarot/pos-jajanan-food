@@ -18,6 +18,7 @@ export function Katalog({ katalog, onTambah }: Props) {
   const [qty, setQty] = useState(1);
   const [catatan, setCatatan] = useState("");
   const refsKategori = useRef<(HTMLButtonElement | null)[]>([]);
+  const kartuRincian = useRef<HTMLDivElement>(null);
 
   const kategori = katalog.find((item) => item.id === kategoriId) ?? katalog[0];
   const varian = kategori?.varian.find((item) => item.id === varianId);
@@ -68,6 +69,24 @@ export function Katalog({ katalog, onTambah }: Props) {
     setToppingIds([]);
     setQty(1);
     setCatatan("");
+  }
+
+  function pilihVarian(id: string) {
+    setVarianId(id);
+    setToppingIds([]);
+
+    requestAnimationFrame(() => {
+      const kurangiGerak = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      kartuRincian.current?.scrollIntoView({
+        behavior: kurangiGerak ? "auto" : "smooth",
+        block: "nearest",
+      });
+      if (window.matchMedia("(pointer: fine)").matches) {
+        document.getElementById("qty-item")?.focus();
+      }
+    });
   }
 
   function toggleTopping(id: string) {
@@ -137,12 +156,8 @@ export function Katalog({ katalog, onTambah }: Props) {
               item.id === varianId ? " is-selected" : ""
             }`}
             aria-pressed={item.id === varianId}
-            onClick={() => {
-              setVarianId(item.id);
-              setToppingIds([]);
-            }}
+            onClick={() => pilihVarian(item.id)}
           >
-            <span className="product-thumb">{item.nama.slice(0, 1)}</span>
             <span className="product-info">
               <span className="product-name">{item.nama}</span>
               <span className="product-price">{rupiah(item.harga)}</span>
@@ -151,7 +166,7 @@ export function Katalog({ katalog, onTambah }: Props) {
         ))}
       </div>
 
-      <div className="card mt-16">
+      <div className="card mt-16" ref={kartuRincian}>
         <div className="card-header">
           <h2>Rincian item</h2>
           <span className="panel-caption">{varian?.nama ?? "Pilih varian"}</span>
@@ -184,6 +199,7 @@ export function Katalog({ katalog, onTambah }: Props) {
                 −
               </button>
               <input
+                id="qty-item"
                 aria-label="Jumlah"
                 inputMode="numeric"
                 value={qty}
@@ -217,7 +233,7 @@ export function Katalog({ katalog, onTambah }: Props) {
       </div>
 
       {kategori?.topping.length ? (
-        <div className="card mt-16">
+        <div className="card mt-16" ref={kartuRincian}>
           <div className="card-header">
             <h2>Topping</h2>
             <span className="panel-caption">Opsional, bisa lebih dari satu</span>

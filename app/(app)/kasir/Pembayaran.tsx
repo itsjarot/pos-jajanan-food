@@ -72,10 +72,29 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
       setError(pesan);
       return;
     }
+    setSumber("WALK_IN");
     setNama("");
     setStatus("LUNAS");
     setMetode("TUNAI");
     setDiterima("");
+  }
+
+  if (disabled) {
+    return (
+      <section className="card payment-menunggu">
+        <div className="card-header">
+          <div>
+            <h2>Pembayaran</h2>
+            <span className="panel-caption">Menunggu item</span>
+          </div>
+        </div>
+        <div className="card-body">
+          <p className="payment-menunggu-teks">
+            Tambahkan item ke pesanan untuk mulai pembayaran.
+          </p>
+        </div>
+      </section>
+    );
   }
 
   return (

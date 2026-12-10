@@ -46,6 +46,9 @@ type TransaksiRow = {
   status_dapur: StatusDapur;
   created_at: string;
   paid_at: string | null;
+  selesai_at: string | null;
+  diterima: number | string | null;
+  kembalian: number | string | null;
   transaksi_item?: ItemRow[] | null;
 };
 
@@ -53,7 +56,7 @@ const KATALOG_SELECT =
   "id,nama,urutan,aktif,varian_rasa(id,nama,harga,aktif),topping(id,nama,harga,aktif)";
 
 const TRANSAKSI_SELECT =
-  "id,nomor_antrean,tanggal_antrean,sumber,nama_pemesan,status_bayar,metode_bayar,total,status_dapur,created_at,paid_at," +
+  "id,nomor_antrean,tanggal_antrean,sumber,nama_pemesan,status_bayar,metode_bayar,total,status_dapur,created_at,paid_at,selesai_at,diterima,kembalian," +
   "transaksi_item(id,nama_kategori,nama_varian,harga_varian,qty,catatan,subtotal,transaksi_item_topping(nama_topping,harga))";
 
 function mapTransaksi(row: TransaksiRow): TransaksiAntrean {
@@ -69,6 +72,9 @@ function mapTransaksi(row: TransaksiRow): TransaksiAntrean {
     status_dapur: row.status_dapur,
     created_at: row.created_at,
     paid_at: row.paid_at,
+    selesai_at: row.selesai_at,
+    diterima: row.diterima === null ? null : Number(row.diterima),
+    kembalian: row.kembalian === null ? null : Number(row.kembalian),
     items: (row.transaksi_item ?? []).map((item) => ({
       id: item.id,
       nama_kategori: item.nama_kategori,

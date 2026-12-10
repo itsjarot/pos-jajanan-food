@@ -1,77 +1,72 @@
 "use client";
 
 import { useState } from "react";
-import { rupiah } from "@/lib/format";
-import { hitungSubtotal } from "@/lib/pos/harga";
-import type { ItemKeranjang } from "@/lib/pos/keranjang";
-import type { MetodeBayar, StatusBayar, Sumber } from "@/lib/pos/types";
+import { formatJamWIB, formatTanggalWIB, rupiah } from "@/lib/format";
+import type { StrukData } from "@/lib/pos/struk";
 import { useDialog } from "@/lib/useDialog";
 
-export type StrukTransaksi = {
-  nomorAntrean: number;
-  total: number;
-  items: ItemKeranjang[];
-  sumber: Sumber;
-  namaPemesan: string | null;
-  statusBayar: StatusBayar;
-  metode: MetodeBayar | null;
-  waktu: string;
-};
-
 type Props = {
-  transaksi: StrukTransaksi;
+  transaksi: StrukData;
+  judul?: string;
   onTutup: () => void;
 };
 
-function jamWIB(iso: string): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Asia/Jakarta",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).format(new Date(iso));
+function labelSumber(transaksi: StrukData): string {
+  return transaksi.sumber === "WALK_IN" ? "Walk-in" : "Order WA";
 }
 
-function tanggalTampil(iso: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(new Date(iso));
+function labelStatus(transaksi: StrukData): string {
+  if (transaksi.statusBayar === "BELUM_BAYAR") return "Belum bayar";
+  if (transaksi.statusBayar === "DIBATALKAN") return "Dibatalkan";
+  return "Lunas";
 }
 
-export function Struk({ transaksi, onTutup }: Props) {
+function labelMetode(transaksi: StrukData): string | null {
+  if (!transaksi.metode) return null;
+  return transaksi.metode === "TUNAI" ? "Tunai" : "QRIS";
+}
+
+export function Struk({ transaksi, judul = "Struk pesanan", onTutup }: Props) {
   const [disalin, setDisalin] = useState(false);
   const ref = useDialog(onTutup);
-  const jam = jamWIB(transaksi.waktu);
-  const tanggal = tanggalTampil(transaksi.waktu);
+
+  const jamMasuk = formatJamWIB(transaksi.masukPada);
+  const tanggal = formatTanggalWIB(transaksi.masukPada).split(" ")[0];
+  const jamLunas = transaksi.lunasPada
+    ? formatJamWIB(transaksi.lunasPada)
+    : null;
+  const jamSelesai = transaksi.selesaiPada
+    ? formatJamWIB(transaksi.selesaiPada)
+    : null;
+
+  const labelTopping = (item: StrukData["items"][number]) =>
+    item.topping.map((topping) => topping.nama).join(", ");
 
   const baris = transaksi.items.map((item) => {
-    const subtotal = hitungSubtotal(
-      item.hargaVarian,
-      item.topping.map((topping) => topping.harga),
-      item.qty,
-    );
-    const topping = item.topping.length
-      ? ` + ${item.topping.map((t) => t.nama).join(", ")}`
-      : "";
+    const topping = item.topping.length ? ` + ${labelTopping(item)}` : "";
     const catatan = item.catatan ? ` (${item.catatan})` : "";
-    return `${item.qty}x ${item.varianNama}${topping}${catatan} — ${rupiah(subtotal)}`;
+    return `${item.qty}x ${item.nama}${topping}${catatan} — ${rupiah(item.subtotal)}`;
   });
+
+  const pembayaran = [
+    `Status: ${labelStatus(transaksi)}${labelMetode(transaksi) ? ` · ${labelMetode(transaksi)}` : ""}`,
+    ...(transaksi.diterima !== null
+      ? [`Diterima: ${rupiah(transaksi.diterima)}`]
+      : []),
+    ...(transaksi.kembalian !== null
+      ? [`Kembalian: ${rupiah(transaksi.kembalian)}`]
+      : []),
+  ];
 
   const teks = [
     "Jajanan Fooddd — Jl. Pettarani 2",
-    `Antrean #${transaksi.nomorAntrean} · ${
-      transaksi.sumber === "WALK_IN" ? "Walk-in" : "Order WA"
-    }`,
+    `Antrean #${transaksi.nomorAntrean} · ${labelSumber(transaksi)}`,
     ...(transaksi.namaPemesan ? [`Pemesan: ${transaksi.namaPemesan}`] : []),
     ...baris,
     `Total: ${rupiah(transaksi.total)}`,
-    `Status: ${transaksi.statusBayar}${
-      transaksi.metode ? ` (${transaksi.metode})` : ""
-    }`,
-    `Tanggal: ${tanggal} · Jam: ${jam}`,
+    ...pembayaran,
+    `Masuk: ${tanggal} ${jamMasuk}`,
+    ...(jamSelesai ? [`Selesai: ${jamSelesai}`] : []),
   ].join("\n");
 
   async function salin() {
@@ -106,12 +101,20 @@ export function Struk({ transaksi, onTutup }: Props) {
       >
         <div className="card-header">
           <div>
-            <h2 id="struk-judul">Transaksi tersimpan</h2>
+            <h2 id="struk-judul">{judul}</h2>
             <span className="panel-caption">
-              {transaksi.sumber === "WALK_IN" ? "Walk-in" : "Order WA"} ·{" "}
-              {tanggal} {jam}
+              {labelSumber(transaksi)} · {tanggal} {jamMasuk}
             </span>
           </div>
+          <span
+            className={`badge ${
+              transaksi.statusBayar === "LUNAS"
+                ? "badge-success"
+                : "badge-warning"
+            }`}
+          >
+            {labelStatus(transaksi)}
+          </span>
         </div>
         <div className="card-body">
           <p className="struk-label">Nomor antrean</p>
@@ -120,38 +123,59 @@ export function Struk({ transaksi, onTutup }: Props) {
           </p>
 
           {transaksi.namaPemesan ? (
-            <p className="page-description">Pemesan: {transaksi.namaPemesan}</p>
+            <p className="struk-pemesan">Pemesan: {transaksi.namaPemesan}</p>
           ) : null}
 
-          {transaksi.items.map((item) => (
-            <div className="summary-row" key={item.key}>
-              <span>
-                {item.qty}x {item.varianNama}
-                {item.topping.length
-                  ? ` + ${item.topping.map((t) => t.nama).join(", ")}`
-                  : ""}
-                {item.catatan ? ` (${item.catatan})` : ""}
-              </span>
-              <span className="price">
-                {rupiah(
-                  hitungSubtotal(
-                    item.hargaVarian,
-                    item.topping.map((topping) => topping.harga),
-                    item.qty,
-                  ),
-                )}
-              </span>
-            </div>
-          ))}
+          <div className="struk-waktu">
+            <span>Masuk {jamMasuk}</span>
+            {jamLunas ? <span>Lunas {jamLunas}</span> : null}
+            {jamSelesai ? <span>Selesai {jamSelesai}</span> : null}
+          </div>
+
+          <div className="struk-items">
+            {transaksi.items.map((item) => (
+              <div className="struk-item" key={item.key}>
+                <div className="struk-item-utama">
+                  <span className="struk-qty">{item.qty}×</span>
+                  <span className="struk-nama">
+                    {item.nama}
+                    {item.topping.length ? (
+                      <small>+ {labelTopping(item)}</small>
+                    ) : null}
+                    {item.catatan ? <small>“{item.catatan}”</small> : null}
+                  </span>
+                  <span className="price">{rupiah(item.subtotal)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
 
           <div className="summary-total">
             <span>Total</span>
             <strong>{rupiah(transaksi.total)}</strong>
           </div>
-          <p className="form-help">
-            {transaksi.statusBayar}
-            {transaksi.metode ? ` · ${transaksi.metode}` : ""}
-          </p>
+
+          <dl className="struk-rincian">
+            <div>
+              <dt>Status</dt>
+              <dd>
+                {labelStatus(transaksi)}
+                {labelMetode(transaksi) ? ` · ${labelMetode(transaksi)}` : ""}
+              </dd>
+            </div>
+            {transaksi.diterima !== null ? (
+              <div>
+                <dt>Diterima</dt>
+                <dd>{rupiah(transaksi.diterima)}</dd>
+              </div>
+            ) : null}
+            {transaksi.kembalian !== null ? (
+              <div>
+                <dt>Kembalian</dt>
+                <dd>{rupiah(transaksi.kembalian)}</dd>
+              </div>
+            ) : null}
+          </dl>
 
           <div className="modal-aksi">
             <button type="button" className="btn btn-primary" onClick={salin}>

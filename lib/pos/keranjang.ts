@@ -65,3 +65,13 @@ export function totalKeranjang(items: ItemKeranjang[]): number {
     })),
   );
 }
+
+export function ringkasKeranjang(items: ItemKeranjang[]): {
+  jenis: number;
+  item: number;
+} {
+  return {
+    jenis: items.length,
+    item: items.reduce((jumlah, baris) => jumlah + baris.qty, 0),
+  };
+}

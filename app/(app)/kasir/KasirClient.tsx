@@ -19,7 +19,8 @@ import {
 import { Katalog } from "./Katalog";
 import { Keranjang } from "./Keranjang";
 import { Pembayaran, type PembayaranInput } from "./Pembayaran";
-import { Struk, type StrukTransaksi } from "./Struk";
+import { Struk } from "./Struk";
+import { strukDariKeranjang, type StrukData } from "@/lib/pos/struk";
 import { Antrean } from "./Antrean";
 import { KonfirmasiDialog } from "./KonfirmasiDialog";
 
@@ -34,8 +35,9 @@ export function KasirClient({
 }) {
   const router = useRouter();
   const [items, setItems] = useState<ItemKeranjang[]>([]);
-  const [struk, setStruk] = useState<StrukTransaksi | null>(null);
+  const [struk, setStruk] = useState<StrukData | null>(null);
   const [kosongkan, setKosongkan] = useState(false);
+  const [pesan, setPesan] = useState<string | null>(null);
   const [undo, setUndo] = useState<{
     items: ItemKeranjang[];
     nama: string;
@@ -46,6 +48,12 @@ export function KasirClient({
     const timer = setTimeout(() => setUndo(null), 6000);
     return () => clearTimeout(timer);
   }, [undo]);
+
+  useEffect(() => {
+    if (!pesan) return;
+    const timer = setTimeout(() => setPesan(null), 3000);
+    return () => clearTimeout(timer);
+  }, [pesan]);
 
   function handleHapus(key: string) {
     const dihapus = items.find((item) => item.key === key);
@@ -59,6 +67,8 @@ export function KasirClient({
 
   function handleTambah(item: Omit<ItemKeranjang, "key">) {
     setItems((prev) => tambahItem(prev, { ...item, key: crypto.randomUUID() }));
+    setUndo(null);
+    setPesan(`${item.varianNama} ditambahkan ke pesanan.`);
   }
 
   async function simpan(bayar: PembayaranInput): Promise<string | null> {
@@ -105,16 +115,19 @@ export function KasirClient({
       status_bayar: StatusBayar;
     };
 
-    setStruk({
-      nomorAntrean: hasil.nomor_antrean,
-      total: hasil.total,
-      items,
-      sumber: bayar.sumber,
-      namaPemesan: bayar.nama_pemesan ?? null,
-      statusBayar: hasil.status_bayar,
-      metode: bayar.metode ?? null,
-      waktu: new Date().toISOString(),
-    });
+    setStruk(
+      strukDariKeranjang({
+        nomorAntrean: hasil.nomor_antrean,
+        total: hasil.total,
+        items,
+        sumber: bayar.sumber,
+        namaPemesan: bayar.nama_pemesan ?? null,
+        statusBayar: hasil.status_bayar,
+        metode: bayar.metode ?? null,
+        diterima: bayar.diterima ?? null,
+        waktu: new Date().toISOString(),
+      }),
+    );
     setItems([]);
     router.refresh();
     return null;
@@ -122,7 +135,13 @@ export function KasirClient({
 
   return (
     <>
-      {struk ? <Struk transaksi={struk} onTutup={() => setStruk(null)} /> : null}
+      {struk ? (
+        <Struk
+          transaksi={struk}
+          judul="Transaksi tersimpan"
+          onTutup={() => setStruk(null)}
+        />
+      ) : null}
 
       {kosongkan ? (
         <KonfirmasiDialog
@@ -141,7 +160,7 @@ export function KasirClient({
 
       {undo ? (
         <div className="toast-undo" role="status" aria-live="polite">
-          <span role="status" aria-live="polite">
+          <span>
             {undo.items.length > 1
               ? `${undo.items.length} item dihapus.`
               : `${undo.nama} dihapus.`}
@@ -156,6 +175,12 @@ export function KasirClient({
           >
             Urungkan
           </button>
+        </div>
+      ) : null}
+
+      {!undo && pesan ? (
+        <div className="toast-undo toast-info" role="status" aria-live="polite">
+          <span>{pesan}</span>
         </div>
       ) : null}
 

@@ -3,6 +3,7 @@ import type { Topping } from "@/lib/pos/types";
 import {
   hapusItem,
   pulihkanItem,
+  ringkasKeranjang,
   tambahItem,
   totalKeranjang,
   ubahQty,
@@ -114,5 +115,20 @@ describe("pulihkanItem", () => {
 
     expect(hasil).toHaveLength(1);
     expect(hasil[0].qty).toBe(3);
+  });
+});
+
+describe("ringkasKeranjang", () => {
+  it("menghitung jenis baris dan total qty", () => {
+    const hasil = ringkasKeranjang([
+      item({ key: "k1", qty: 2 }),
+      item({ key: "k2", varianId: "v2", qty: 3 }),
+    ]);
+
+    expect(hasil).toEqual({ jenis: 2, item: 5 });
+  });
+
+  it("mengembalikan nol untuk keranjang kosong", () => {
+    expect(ringkasKeranjang([])).toEqual({ jenis: 0, item: 0 });
   });
 });

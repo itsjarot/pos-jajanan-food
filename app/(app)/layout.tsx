@@ -15,7 +15,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <a className="skip-link" href="#konten">
         Langsung ke konten
       </a>
-      <aside className="sidebar">
+      <aside className="sidebar" aria-label="Ruang kerja toko">
         <div className="brand">
           <Image
             src="/gambar/img_53d30c2fd45c.jpg"

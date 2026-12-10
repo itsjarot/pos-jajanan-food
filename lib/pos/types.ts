@@ -71,5 +71,8 @@ export type TransaksiAntrean = {
   status_dapur: StatusDapur;
   created_at: string;
   paid_at: string | null;
+  selesai_at?: string | null;
+  diterima?: number | null;
+  kembalian?: number | null;
   items: ItemTransaksi[];
 };
