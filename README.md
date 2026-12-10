@@ -1,18 +1,18 @@
 # Kasir Toko (Next.js + Supabase)
 
-Aplikasi kasir **Jajanan Fooddd**. Versi aktif sekarang adalah Next.js 16
-(App Router) + Supabase. Aplikasi Flask lama tetap ada di repo sebagai
-pembanding dan tidak dihapus.
+Aplikasi kasir **Jajanan Fooddd**: POS Next.js 16 (App Router) + Supabase,
+dengan nomor antrean, open bill, pembayaran tunai/QRIS, dan dashboard admin
+ringkas.
 
 ## Peran
 
 | Peran | Bisa |
 |---|---|
-| **Admin** | Dashboard, lihat kasir (read-only), kelola produk & stok, riwayat semua |
-| **Kasir** | Transaksi di halaman kasir, riwayat hari ini |
+| **Admin** | Dashboard ringkasan, membuat transaksi seperti kasir, membatalkan order belum bayar |
+| **Kasir** | Membuat transaksi, mengelola keranjang, menandai antrean selesai, membatalkan order belum bayar |
 
-Admin **tidak** bisa membuat transaksi. Kasir **tidak** bisa membuka dashboard
-atau halaman produk.
+Kasir yang membuka `/` dialihkan ke `/kasir` dan diberi pesan bahwa dashboard
+hanya untuk admin.
 
 ## Menjalankan lokal
 
@@ -44,45 +44,37 @@ npm test
 npm run build
 ```
 
-Test otomatis tidak menulis ke Supabase. Uji yang memutasi data (checkout,
-tambah produk, tambah stok, hapus) dilakukan manual; lihat
-[`docs/deploy-netlify.md`](docs/deploy-netlify.md).
+Test otomatis tidak menulis ke Supabase. Uji yang memutasi data dilakukan
+manual; lihat [`docs/deploy-netlify.md`](docs/deploy-netlify.md).
 
 ## Struktur
 
 ```
 app/
-  layout.tsx                 root layout + CSS
+  layout.tsx                 root layout, font, CSS
   login/                     form login + Server Action
   (app)/                     shell: sidebar, nav per peran, topbar
-    page.tsx                 dashboard (admin)
-    kasir/                   halaman kasir + keranjang (client)
-    produk/                  katalog + aksi admin
-    riwayat/                 admin semua / kasir hari ini
-  api/checkout/route.ts      checkout (kasir saja)
+    page.tsx                 dashboard admin (omzet, grafik, terlaris)
+    kasir/                   katalog, keranjang, pembayaran, antrean
+  api/transaksi/             buat transaksi, bayar, batal
+  api/antrean/[id]/selesai/  tandai antrean selesai
 lib/
   auth.ts                    HMAC cookie, cek password
   access.ts                  aturan akses murni
-  guard.ts                   getSession / requireRole
+  guard.ts                   getSession / requireRole / cookie
+  headers.ts                 header keamanan + CSP
   supabase.ts                service client (server-only)
   waktu.ts, format.ts        WIB + format rupiah/tanggal
-  checkout.ts                validasi payload
+  pos/                       harga, validasi, transaksi, katalog, ringkasan
   types.ts
-proxy.ts                     pintu pertama (redirect / 401 / 403)
+proxy.ts                     pintu pertama (sesi, peran, CSP, HTTPS)
 tests/                       Vitest
 docs/
+  product/                   PRD + panduan operator
   deploy-netlify.md          panduan deploy
-  superpowers/specs/         spec migrasi
+  superpowers/specs/         spec desain
   superpowers/plans/         rencana implementasi
-```
-
-## Aplikasi Flask lama
-
-Masih bisa dijalankan sebagai pembanding:
-
-```bash
-python3 demo.py          # demo lokal tanpa Supabase, port 5001
-python3 app.py           # versi Supabase, port 5000 (butuh .env)
+supabase/migrations/         skema + seed MVP
 ```
 
 ## Deploy

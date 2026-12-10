@@ -1,13 +1,13 @@
 # Deploy Kasir ke Netlify
 
-Panduan ini untuk aplikasi Next.js di root repo. Aplikasi Flask lama
-(`app.py`, `demo.py`, `templates/`, `static/`) tetap dibiarkan dan tidak
-diikutkan build Netlify.
+Aplikasi Next.js ada di root repo. Tidak ada lagi aplikasi Flask; seluruh
+kode yang di-deploy adalah `app/`, `lib/`, `public/`, dan konfigurasi Next.
 
 ## Prasyarat
 
 - Repo sudah di GitHub (atau Git provider yang didukung Netlify).
-- Project Supabase aktif, dan `schema.sql` sudah dijalankan.
+- Project Supabase aktif, dan migrasi
+  `supabase/migrations/2026-12-10-mvp-schema.sql` sudah dijalankan.
 - Akun Netlify (Free) dan akses ke dashboard Supabase.
 
 ## 1. Siapkan environment di Netlify
@@ -40,15 +40,18 @@ di-ignore.
 
 Tes yang memutasi data hanya dilakukan setelah situs live. Urutannya:
 
-1. Login admin → dashboard tampil, nilai omzet masuk akal.
-2. Buka `/kasir` sebagai admin → katalog tampil, **tidak ada** tombol
-   "Simpan transaksi"; panel menunjukkan "Mode lihat".
-3. Logout, login kasir → diarahkan ke `/kasir`.
-4. Tambahkan satu produk ke keranjang, pilih metode, isi uang (tunai), lalu
-   simpan. Pastikan transaksi berhasil dan stok berkurang.
-5. Buka `/riwayat` sebagai kasir → transaksi tadi muncul (hanya hari ini).
-6. Login admin → transaksi tadi terlihat di riwayat lengkap.
-7. Coba buka `/produk` sebagai kasir → harus dialihkan ke `/kasir`.
+1. Login admin → mendarat di dashboard; omzet, grafik 7 hari, dan terlaris
+   tampil masuk akal.
+2. Buka `/kasir` sebagai admin → katalog tampil; admin boleh membuat transaksi
+   seperti kasir.
+3. Logout, login kasir → diarahkan ke `/kasir`; menu hanya "Kasir".
+4. Coba buka `/` sebagai kasir → dialihkan ke `/kasir` dengan pesan bahwa
+   dashboard hanya untuk admin.
+5. Tambahkan satu item ke keranjang, pilih metode tunai, isi uang, lalu simpan.
+   Pastikan transaksi berhasil, struk muncul, dan nomor antrean bertambah.
+6. Tandai antrean selesai; pastikan item pindah ke daftar selesai hari ini.
+7. Buat order `BELUM_BAYAR`, lalu batalkan dengan alasan; pastikan hilang dari
+   antrean dan tidak masuk omzet.
 8. Logout → kembali ke `/login`.
 
 ## 4. Operasional
