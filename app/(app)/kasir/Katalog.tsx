@@ -73,14 +73,14 @@ export function Katalog({ katalog, onTambah }: Props) {
   return (
     <section>
       <div className="toolbar product-toolbar">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <div className="pilihan-grup" role="radiogroup" aria-label="Kategori">
           {katalog.map((item) => (
             <button
               key={item.id}
               type="button"
-              className={`btn btn-sm ${
-                item.id === kategori?.id ? "btn-primary" : "btn-secondary"
-              }`}
+              role="radio"
+              aria-checked={item.id === kategori?.id}
+              className="btn btn-sm pilihan"
               onClick={() => pilihKategori(item.id)}
             >
               {item.nama}
@@ -108,7 +108,6 @@ export function Katalog({ katalog, onTambah }: Props) {
           >
             <span className="product-thumb">{item.nama.slice(0, 1)}</span>
             <span className="product-info">
-              <span className="product-category">{kategori.nama}</span>
               <span className="product-name">{item.nama}</span>
               <span className="product-price">{rupiah(item.harga)}</span>
             </span>

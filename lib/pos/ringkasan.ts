@@ -96,7 +96,10 @@ export function ringkasDari(
     .slice(0, 5)
     .map(([kunci, qty]) => {
       const [kategori, varian] = kunci.split("\u0000");
-      return { nama: `${kategori} · ${varian}`, qty };
+      return {
+        nama: kategori === varian ? varian : `${kategori} · ${varian}`,
+        qty,
+      };
     });
 
   return {

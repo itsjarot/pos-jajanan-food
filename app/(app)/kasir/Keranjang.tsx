@@ -41,7 +41,7 @@ export function Keranjang({
               +
             </span>
             Keranjang masih kosong.
-            <small>Pilih varian di sebelah kiri.</small>
+            <small>Pilih varian dari katalog.</small>
           </p>
         ) : (
           items.map((item) => {

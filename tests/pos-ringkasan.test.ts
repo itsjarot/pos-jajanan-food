@@ -126,6 +126,16 @@ describe("ringkasDari", () => {
     expect(hasil.grafik[0]).toEqual({ label: "04/12", tanggal: "2026-12-04", total: 2000 });
   });
 
+  it("tidak mengulang nama kategori yang sama dengan varian", () => {
+    const hasil = ringkasDari(
+      [],
+      [{ nama_kategori: "Es Teh", nama_varian: "Es Teh", qty: 2 }],
+      SEKARANG,
+    );
+
+    expect(hasil.terlaris).toEqual([{ nama: "Es Teh", qty: 2 }]);
+  });
+
   it("menggabungkan varian sama dan mengambil lima terlaris", () => {
     const hasil = ringkasDari(
       [],

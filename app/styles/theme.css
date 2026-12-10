@@ -46,7 +46,7 @@ body {
 .topbar { background: rgba(250, 246, 238, .96); border-bottom-color: #e6d9c8; }
 .topbar-kicker { color: #968477; }
 .topbar-page { color: #51423a; }
-.crumb-divider { color: #c9b7a4; }
+.crumb-divider { color: #7d6a5a; }
 .connection-pill { border-color: #d8e4d1; color: #536c49; background: #f5f7ee; }
 .connection-pill::before { background: #718553; box-shadow: 0 0 0 3px #e7ecd9; }
 .connection-pill.is-preview { border-color: #efd8b8; color: #9a6729; background: #fff7e9; }
@@ -159,10 +159,9 @@ body {
 .product-card { border-color: #e8ddcf; background: #fffaf3; }
 .product-card:hover:not(:disabled) { border-color: #c99a72; box-shadow: 0 7px 17px rgba(106, 70, 44, .09); }
 .product-thumb { color: #9b543b; background: #f5e8db; font-family: var(--font-fraunces), Georgia, serif; }
-.product-card:nth-child(4n+2) .product-thumb { color: #8d6a33; background: #f7efd9; }
-.product-card:nth-child(4n+3) .product-thumb { color: #677449; background: #edf0e3; }
+.product-card:nth-child(4n+2) .product-thumb { color: #75551f; background: #f7efd9; }
+.product-card:nth-child(4n+3) .product-thumb { color: #55643a; background: #edf0e3; }
 .product-card:nth-child(4n+4) .product-thumb { color: #78606b; background: #f2e9ec; }
-.product-category { color: #958174; }
 .product-name { color: #4b3b31; }
 .product-price { color: #8f5037; font-family: var(--font-fraunces), Georgia, serif; font-size: 16px; }
 .order-summary { border-color: #e4d4c2; background: #fffaf2; }
@@ -175,8 +174,8 @@ body {
 .summary-row .price, .price { color: #4d3e34; }
 .quantity-control button { border-color: #e5d9ca; color: #785e47; background: #fbf5eb; }
 .quantity-control button:hover { border-color: #d2b397; background: #f5e9d9; }
-.cart-empty-mark { color: #a45a40; background: #f6e9dc; }
-:focus-visible { outline-color: #bd7553; }
+.cart-empty-mark { color: #8f432b; background: #f6e9dc; }
+
 
 /* Keterbacaan: teks fungsional minimal 11px dan kontras >= 4.5 */
 .topbar-kicker { font-size: 11px; color: #6f6258; }
@@ -193,7 +192,6 @@ body {
 .results-count { color: #6f6258; font-size: 11px; }
 .seller-rank { color: #6f6258; font-size: 12px; }
 .seller-qty small { color: #6f6258; font-size: 11px; }
-.product-category { color: #6f6258; font-size: 11px; }
 .form-help { color: #6f6258; font-size: 11px; }
 .form-control::placeholder { color: #7c6c60; }
 .connection-pill { font-size: 11px; }
@@ -252,3 +250,62 @@ body {
   transition: top .15s;
 }
 .skip-link:focus { top: 8px; }
+
+/* Dialog (struk, konfirmasi, bayar) */
+.modal-lapisan {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(52, 42, 37, .45);
+}
+.modal-kartu {
+  width: 100%;
+  max-width: 430px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+.modal-kartu:focus { outline: none; }
+.modal-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.struk-label { margin: 0; color: #6f6258; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.struk-antrean { margin: 0 0 10px; color: #a9502f; font-family: var(--font-fraunces), Georgia, serif; font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+
+textarea.form-control { padding-top: 10px; padding-bottom: 10px; line-height: 1.5; }
+
+.toast-undo {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 8px 10px 8px 16px;
+  border: 1px solid #e4d4c2;
+  border-radius: 10px;
+  background: #fffaf2;
+  box-shadow: 0 8px 24px rgba(64, 43, 32, .18);
+  transform: translateX(-50%);
+  font-size: 12px;
+}
+
+.sidebar :focus-visible, .btn-primary:focus-visible { outline-color: #fff8ed; }
+
+.pilihan-grup { display: flex; flex-wrap: wrap; gap: 6px; }
+.pilihan { border-color: #e6d8c6; color: #645347; background: #fffaf2; }
+.pilihan[aria-checked="true"] {
+  border-color: #b67a58;
+  color: #5a4034;
+  background: #f5e8db;
+  box-shadow: inset 0 0 0 1px #b67a58;
+}
+.uang-cepat { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.mt-0 { margin-top: 0; }
+.summary-item .text-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+
+@media (max-width: 620px) {
+  .form-control, .form-select { font-size: 16px; }
+}

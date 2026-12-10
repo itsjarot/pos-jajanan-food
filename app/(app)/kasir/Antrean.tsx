@@ -7,6 +7,7 @@ import { tanggalWIB } from "@/lib/waktu";
 import type { MetodeBayar, TransaksiAntrean } from "@/lib/pos/types";
 import { bisaBatal, bisaBayar, bisaSelesai } from "@/lib/pos/status";
 import { BayarDialog } from "./BayarDialog";
+import { KonfirmasiDialog } from "./KonfirmasiDialog";
 
 type Props = {
   antrean: TransaksiAntrean[];
@@ -40,6 +41,10 @@ export function Antrean({ antrean, selesai }: Props) {
   const router = useRouter();
   const [bayar, setBayar] = useState<TransaksiAntrean | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [konfirmasi, setKonfirmasi] = useState<{
+    jenis: "selesai" | "batal";
+    transaksi: TransaksiAntrean;
+  } | null>(null);
 
   async function aksi(url: string, body?: unknown): Promise<string | null> {
     try {
@@ -73,17 +78,16 @@ export function Antrean({ antrean, selesai }: Props) {
     return aksi(`/api/transaksi/${id}/bayar`, { metode, diterima });
   }
 
-  async function selesaikan(id: string) {
-    const pesan = await aksi(`/api/antrean/${id}/selesai`);
-    setError(pesan);
-  }
-
-  async function batalkan(transaksi: TransaksiAntrean) {
-    const alasan = window.prompt(
-      `Batalkan order #${transaksi.nomor_antrean}? Alasan (opsional):`,
-    );
-    if (alasan === null) return;
-    const pesan = await aksi(`/api/transaksi/${transaksi.id}/batal`, { alasan });
+  async function jalankanKonfirmasi(alasan?: string) {
+    if (!konfirmasi) return;
+    const { jenis, transaksi } = konfirmasi;
+    const pesan =
+      jenis === "selesai"
+        ? await aksi(`/api/antrean/${transaksi.id}/selesai`)
+        : await aksi(`/api/transaksi/${transaksi.id}/batal`, {
+            alasan: alasan ?? "",
+          });
+    setKonfirmasi(null);
     setError(pesan);
   }
 
@@ -103,7 +107,7 @@ export function Antrean({ antrean, selesai }: Props) {
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={() => selesaikan(transaksi.id)}
+            onClick={() => setKonfirmasi({ jenis: "selesai", transaksi })}
           >
             Selesai
           </button>
@@ -112,7 +116,7 @@ export function Antrean({ antrean, selesai }: Props) {
           <button
             type="button"
             className="btn btn-danger btn-sm"
-            onClick={() => batalkan(transaksi)}
+            onClick={() => setKonfirmasi({ jenis: "batal", transaksi })}
           >
             Batalkan
           </button>
@@ -209,6 +213,29 @@ export function Antrean({ antrean, selesai }: Props) {
           transaksi={bayar}
           onBayar={(metode, diterima) => bayarOpen(bayar.id, metode, diterima)}
           onTutup={() => setBayar(null)}
+        />
+      ) : null}
+
+      {konfirmasi ? (
+        <KonfirmasiDialog
+          judul={
+            konfirmasi.jenis === "selesai"
+              ? `Selesaikan order #${konfirmasi.transaksi.nomor_antrean}?`
+              : `Batalkan order #${konfirmasi.transaksi.nomor_antrean}?`
+          }
+          deskripsi={
+            konfirmasi.jenis === "selesai"
+              ? "Pastikan pesanan sudah diserahkan ke pelanggan."
+              : "Order akan dihapus dari antrean dan tidak masuk omzet."
+          }
+          labelKonfirmasi={
+            konfirmasi.jenis === "selesai" ? "Ya, selesai" : "Batalkan order"
+          }
+          bahaya={konfirmasi.jenis === "batal"}
+          butuhAlasan={konfirmasi.jenis === "batal"}
+          labelAlasan="Alasan pembatalan (opsional)"
+          onKonfirmasi={jalankanKonfirmasi}
+          onTutup={() => setKonfirmasi(null)}
         />
       ) : null}
     </section>

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { rupiah } from "@/lib/format";
+import { saranUang } from "@/lib/pos/uang";
 import type { MetodeBayar, Sumber, TransaksiMasuk } from "@/lib/pos/types";
+import { PilihanGrup } from "./PilihanGrup";
 
 export type PembayaranInput = Omit<TransaksiMasuk, "items">;
 
@@ -20,6 +22,7 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
   const [diterima, setDiterima] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const inputUang = useRef<HTMLInputElement>(null);
 
   const tunai = diterima === "" ? null : Number(diterima);
   const kembalian = tunai !== null && tunai >= total ? tunai - total : null;
@@ -29,9 +32,22 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
   const bisa =
     !disabled && total > 0 && !namaWajib && !(perluUang && kurang) && !loading;
 
+  const alasan = disabled
+    ? "Tambahkan item ke keranjang dulu."
+    : namaWajib
+      ? "Isi nama pemesan untuk Order WA."
+      : null;
+
   function pilihSumber(next: Sumber) {
     setSumber(next);
     if (next === "WALK_IN") setStatus("LUNAS");
+  }
+
+  function pilihMetode(next: MetodeBayar) {
+    setMetode(next);
+    if (next === "TUNAI") {
+      requestAnimationFrame(() => inputUang.current?.focus());
+    }
   }
 
   async function kirim(event: FormEvent) {
@@ -70,25 +86,16 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
         </div>
       </div>
       <div className="card-body">
-        <div className="form-group" style={{ marginTop: 0 }}>
-          <span className="form-label">Sumber pesanan</span>
-          <div style={{ display: "flex", gap: 6 }}>
-            <button
-              type="button"
-              className={`btn btn-sm ${sumber === "WALK_IN" ? "btn-primary" : "btn-secondary"}`}
-              onClick={() => pilihSumber("WALK_IN")}
-            >
-              Walk-in
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${sumber === "ORDER_WA" ? "btn-primary" : "btn-secondary"}`}
-              onClick={() => pilihSumber("ORDER_WA")}
-            >
-              Order WA
-            </button>
-          </div>
-        </div>
+        <PilihanGrup
+          label="Sumber pesanan"
+          nilai={sumber}
+          opsi={[
+            { nilai: "WALK_IN", label: "Walk-in" },
+            { nilai: "ORDER_WA", label: "Order WA" },
+          ]}
+          onPilih={pilihSumber}
+          rapat
+        />
 
         <div className="form-group">
           <label className="form-label" htmlFor="nama-pemesan">
@@ -100,53 +107,37 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
             maxLength={50}
             value={nama}
             onChange={(event) => setNama(event.target.value)}
-            placeholder={sumber === "ORDER_WA" ? "Contoh: Budi" : "Contoh: pelanggan baju biru"}
+            placeholder={
+              sumber === "ORDER_WA"
+                ? "Contoh: Budi"
+                : "Contoh: pelanggan baju biru"
+            }
           />
         </div>
 
         {sumber === "ORDER_WA" ? (
-          <div className="form-group">
-            <span className="form-label">Status pembayaran</span>
-            <div style={{ display: "flex", gap: 6 }}>
-              <button
-                type="button"
-                className={`btn btn-sm ${status === "LUNAS" ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setStatus("LUNAS")}
-              >
-                Lunas sekarang
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${status === "BELUM_BAYAR" ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setStatus("BELUM_BAYAR")}
-              >
-                Bayar saat ambil
-              </button>
-            </div>
-          </div>
+          <PilihanGrup
+            label="Status pembayaran"
+            nilai={status}
+            opsi={[
+              { nilai: "LUNAS", label: "Lunas sekarang" },
+              { nilai: "BELUM_BAYAR", label: "Bayar saat ambil" },
+            ]}
+            onPilih={setStatus}
+          />
         ) : null}
 
         {status === "LUNAS" ? (
           <>
-            <div className="form-group">
-              <span className="form-label">Metode bayar</span>
-              <div style={{ display: "flex", gap: 6 }}>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${metode === "TUNAI" ? "btn-primary" : "btn-secondary"}`}
-                  onClick={() => setMetode("TUNAI")}
-                >
-                  Tunai
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${metode === "QRIS" ? "btn-primary" : "btn-secondary"}`}
-                  onClick={() => setMetode("QRIS")}
-                >
-                  QRIS
-                </button>
-              </div>
-            </div>
+            <PilihanGrup
+              label="Metode bayar"
+              nilai={metode}
+              opsi={[
+                { nilai: "TUNAI", label: "Tunai" },
+                { nilai: "QRIS", label: "QRIS" },
+              ]}
+              onPilih={pilihMetode}
+            />
 
             {metode === "TUNAI" ? (
               <div className="form-group">
@@ -154,20 +145,46 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
                   Uang diterima
                 </label>
                 <input
+                  ref={inputUang}
                   id="uang-diterima"
                   className="form-control"
                   inputMode="numeric"
                   value={diterima}
                   onChange={(event) =>
-                    setDiterima(event.target.value.replace(/\D/g, "").slice(0, 9))
+                    setDiterima(
+                      event.target.value.replace(/\D/g, "").slice(0, 9),
+                    )
                   }
                   placeholder="0"
                 />
-                {tunai !== null ? (
-                  <p className="form-help">
-                    {kurang
-                      ? `Kurang ${rupiah(total - tunai)}`
-                      : `Kembalian ${rupiah(kembalian ?? 0)}`}
+                {total > 0 ? (
+                  <div className="uang-cepat">
+                    <button
+                      type="button"
+                      className="btn btn-sm pilihan"
+                      onClick={() => setDiterima(String(total))}
+                    >
+                      Uang pas
+                    </button>
+                    {saranUang(total).map((nilai) => (
+                      <button
+                        key={nilai}
+                        type="button"
+                        className="btn btn-sm pilihan"
+                        onClick={() => setDiterima(String(nilai))}
+                      >
+                        {rupiah(nilai)}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                {total > 0 ? (
+                  <p className="form-help" role="status">
+                    {tunai === null
+                      ? `Masukkan uang minimal ${rupiah(total)}.`
+                      : kurang
+                        ? `Kurang ${rupiah(total - tunai)}`
+                        : `Kembalian ${rupiah(kembalian ?? 0)}`}
                   </p>
                 ) : null}
               </div>
@@ -209,6 +226,11 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
               ? "Simpan open bill"
               : "Simpan transaksi"}
         </button>
+        {alasan ? (
+          <p className="form-help" role="status">
+            {alasan}
+          </p>
+        ) : null}
       </div>
     </form>
   );

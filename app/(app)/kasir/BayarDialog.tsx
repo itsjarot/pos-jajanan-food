@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { rupiah } from "@/lib/format";
 import type { MetodeBayar, TransaksiAntrean } from "@/lib/pos/types";
+import { useDialog } from "@/lib/useDialog";
+import { PilihanGrup } from "./PilihanGrup";
 
 type Props = {
   transaksi: TransaksiAntrean;
@@ -15,6 +17,7 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
   const [diterima, setDiterima] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const ref = useDialog<HTMLFormElement>(onTutup);
 
   const tunai = diterima === "" ? null : Number(diterima);
   const kurang = metode === "TUNAI" && (tunai === null || tunai < transaksi.total);
@@ -39,50 +42,33 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
   }
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 50,
-        display: "grid",
-        placeItems: "center",
-        padding: 16,
-        background: "rgba(52,42,37,.45)",
-      }}
-    >
+    <div className="modal-lapisan">
       <form
-        className="card"
+        ref={ref}
+        className="card modal-kartu"
         onSubmit={kirim}
-        style={{ width: "100%", maxWidth: 400 }}
         role="dialog"
-        aria-label={`Bayar antrean ${transaksi.nomor_antrean}`}
+        aria-modal="true"
+        aria-labelledby="bayar-judul"
+        tabIndex={-1}
       >
         <div className="card-header">
           <div>
-            <h2>Bayar #{transaksi.nomor_antrean}</h2>
+            <h2 id="bayar-judul">Bayar #{transaksi.nomor_antrean}</h2>
             <span className="panel-caption">{rupiah(transaksi.total)}</span>
           </div>
         </div>
         <div className="card-body">
-          <div className="form-group" style={{ marginTop: 0 }}>
-            <span className="form-label">Metode bayar</span>
-            <div style={{ display: "flex", gap: 6 }}>
-              <button
-                type="button"
-                className={`btn btn-sm ${metode === "TUNAI" ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setMetode("TUNAI")}
-              >
-                Tunai
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${metode === "QRIS" ? "btn-primary" : "btn-secondary"}`}
-                onClick={() => setMetode("QRIS")}
-              >
-                QRIS
-              </button>
-            </div>
-          </div>
+          <PilihanGrup
+            label="Metode bayar"
+            nilai={metode}
+            opsi={[
+              { nilai: "TUNAI", label: "Tunai" },
+              { nilai: "QRIS", label: "QRIS" },
+            ]}
+            onPilih={setMetode}
+            rapat
+          />
 
           {metode === "TUNAI" ? (
             <div className="form-group">
@@ -98,7 +84,7 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
                   setDiterima(event.target.value.replace(/\D/g, "").slice(0, 9))
                 }
                 placeholder="0"
-                autoFocus
+                data-autofocus
               />
               {tunai !== null ? (
                 <p className="form-help">
@@ -128,7 +114,7 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
             </div>
           ) : null}
 
-          <div style={{ display: "flex", gap: 8 }}>
+          <div className="modal-aksi">
             <button
               type="submit"
               className="btn btn-primary"

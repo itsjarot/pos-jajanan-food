@@ -46,7 +46,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             <PageLabel />
           </div>
           <div className="topbar-right">
-            <span className="connection-pill is-live">SUPABASE TERHUBUNG</span>
             <div className="store-user">
               <Image
                 src="/gambar/img_ef7dc544abab.jpg"

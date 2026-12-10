@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
   Kategori,
@@ -20,6 +20,7 @@ import { Keranjang } from "./Keranjang";
 import { Pembayaran, type PembayaranInput } from "./Pembayaran";
 import { Struk, type StrukTransaksi } from "./Struk";
 import { Antrean } from "./Antrean";
+import { KonfirmasiDialog } from "./KonfirmasiDialog";
 
 export function KasirClient({
   katalog,
@@ -33,6 +34,24 @@ export function KasirClient({
   const router = useRouter();
   const [items, setItems] = useState<ItemKeranjang[]>([]);
   const [struk, setStruk] = useState<StrukTransaksi | null>(null);
+  const [kosongkan, setKosongkan] = useState(false);
+  const [undo, setUndo] = useState<{
+    item: ItemKeranjang;
+    nama: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!undo) return;
+    const timer = setTimeout(() => setUndo(null), 6000);
+    return () => clearTimeout(timer);
+  }, [undo]);
+
+  function handleHapus(key: string) {
+    const dihapus = items.find((item) => item.key === key);
+    if (!dihapus) return;
+    setUndo({ item: dihapus, nama: dihapus.varianNama });
+    setItems((prev) => hapusItem(prev, key));
+  }
 
   function handleTambah(item: Omit<ItemKeranjang, "key">) {
     setItems((prev) => tambahItem(prev, { ...item, key: crypto.randomUUID() }));
@@ -100,6 +119,36 @@ export function KasirClient({
     <>
       {struk ? <Struk transaksi={struk} onTutup={() => setStruk(null)} /> : null}
 
+      {kosongkan ? (
+        <KonfirmasiDialog
+          judul="Kosongkan keranjang?"
+          deskripsi="Semua item di keranjang akan dihapus."
+          labelKonfirmasi="Ya, kosongkan"
+          bahaya
+          onKonfirmasi={() => {
+            setItems([]);
+            setKosongkan(false);
+          }}
+          onTutup={() => setKosongkan(false)}
+        />
+      ) : null}
+
+      {undo ? (
+        <div className="toast-undo" role="status" aria-live="polite">
+          <span>{undo.nama} dihapus.</span>
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            onClick={() => {
+              setItems((prev) => tambahItem(prev, undo.item));
+              setUndo(null);
+            }}
+          >
+            Urungkan
+          </button>
+        </div>
+      ) : null}
+
       <div className="cashier-layout">
         <Katalog katalog={katalog} onTambah={handleTambah} />
         <div className="kasir-side">
@@ -107,8 +156,8 @@ export function KasirClient({
             items={items}
             total={totalKeranjang(items)}
             onUbahQty={(key, qty) => setItems((prev) => ubahQty(prev, key, qty))}
-            onHapus={(key) => setItems((prev) => hapusItem(prev, key))}
-            onKosongkan={() => setItems([])}
+            onHapus={handleHapus}
+            onKosongkan={() => setKosongkan(true)}
           />
           <Pembayaran
             total={totalKeranjang(items)}
