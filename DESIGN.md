@@ -187,11 +187,11 @@ Palet hangat berbasis kertas dengan satu aksen terakota dan tiga warna status ya
 
 Model spasialnya sidebar tetap + konten lega:
 
-- **Topbar** 68px, sticky di atas, memuat breadcrumb dua baris (kicker kecil + nama halaman) dan area kanan (status koneksi, user, tombol keluar). Di bawah 620px kicker dan pill koneksi disembunyikan agar topbar tetap satu baris setinggi 58px.
+- **Topbar** 68px, sticky di atas, memuat breadcrumb dua baris (kicker kecil + nama halaman) dan area kanan (user, tombol keluar). Di bawah 620px kicker disembunyikan agar topbar tetap satu baris setinggi 58px.
 - **Sidebar** 244px, `position: fixed`, gelap; di bawah 860px berubah menjadi bar horizontal di atas konten dan `.main` kehilangan margin kiri. Di bawah 620px item nav menjadi grid dua kolom dengan tinggi 44px supaya semua tujuan tetap terlihat.
 - **Konten** maksimal 1440px, padding 32px atas / 42px samping / 48px bawah; turun ke 28px, 20px, lalu 15px di breakpoint 1180 / 860 / 620.
 - **Grid ringkasan** 4 kolom (`repeat(4, minmax(0,1fr))`) dengan gap 13px; menjadi 2 kolom di 1180px, dan di 620px kartu kuat melebar dua kolom.
-- **Grid dashboard** `minmax(0,1.55fr) minmax(270px,.95fr)`; **kasir** `minmax(0,1fr) 330px`; **produk** `minmax(0,1fr) 310px`. Di 620px semua menjadi satu kolom, dan keranjang dipindah ke atas (`order: -1`).
+- **Grid dashboard** `minmax(0,1.55fr) minmax(270px,.95fr)`; **kasir** `minmax(0,1fr) 330px`; **produk** `minmax(0,1fr) 310px`. Di 620px semua menjadi satu kolom dengan urutan katalog → pesanan → pembayaran.
 - **Ritme vertikal** memakai skala 6/10/15/19/32/42px; jarak antar kartu 12–17px, jarak dalam kartu 14–19px.
 
 ## Elevation & Depth

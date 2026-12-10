@@ -58,3 +58,50 @@
 - Kontras: `.crumb-divider`, inisial `.product-thumb` (warna lebih gelap), `.cart-empty-mark`.
 - Target "Hapus" >=44px; hapus label kategori berulang di kartu produk; ganti "di sebelah kiri" jadi netral; hapus pill "SUPABASE TERHUBUNG" yang hardcoded.
 - Verifikasi akhir: `npm test`, `npm run build`, Playwright 320/390/1440 (0 error konsol, 0 overflow), cek omzet dashboard.
+
+---
+
+# Lanjutan: polish alur & antrean (12 Des 2026)
+
+**Konteks:** setelah commit `b7bc925`, user meminta polish tampilan/alur, antrean masuk yang lebih jelas, dan invoice yang bisa dibuka lagi setelah selesai.
+
+## Task 7: Model struk bersama + data transaksi
+
+**Files:** `lib/pos/struk.ts`, `lib/pos/keranjang.ts`, `lib/format.ts`, `lib/pos/katalog.ts`, `lib/pos/types.ts`, `app/(app)/kasir/Struk.tsx`, `app/(app)/kasir/KasirClient.tsx`, `tests/*`
+
+- `StrukData` netral: dipakai untuk struk baru (dari keranjang) dan struk lama (dari transaksi).
+- `strukDariKeranjang` + `strukDariTransaksi` (TDD), `ringkasKeranjang` (jenis + qty) TDD, `formatJamWIB` TDD.
+- Ambil `selesai_at`, `diterima`, `kembalian` di `TRANSAKSI_SELECT` + tipe.
+- Struk menampilkan item/topping/catatan, total, status, metode, uang diterima & kembalian, jam masuk/lunas/selesai.
+- Verifikasi: unit test RED→GREEN, `tsc` bersih.
+
+## Task 8: Antrean masuk jelas + invoice
+
+**Files:** `app/(app)/kasir/Antrean.tsx`, `app/styles/theme.css`
+
+- Pisahkan section "Antrean masuk" dan "Selesai hari ini" dengan header + hitungan.
+- Baris antrean: nomor besar, pemesan/sumber, jam masuk, item+qty+topping+catatan, total, badge status, aksi mengelompok.
+- Empty state ringkas (bukan kotak kosong 190px).
+- "Lihat struk" pada baris selesai membuka `Struk` read-only.
+- Mobile: baris menumpuk, aksi full-width, target ≥44px.
+- Verifikasi: Playwright buka struk dari daftar selesai, Escape menutup, 0 error konsol.
+
+## Task 9: Alur & konsistensi visual
+
+**Files:** `Katalog.tsx`, `Pembayaran.tsx`, `KasirClient.tsx`, `Keranjang.tsx`, `app/(app)/page.tsx`, `app/login/page.tsx`, `app/login/PasswordInput.tsx`, `app/styles/theme.css`, `app/styles/style.css`, docs
+
+- Pilih varian → panel rincian masuk viewport (hormati reduced motion); fokus qty hanya untuk pointer presisi.
+- Form pembayaran diganti placeholder saat keranjang kosong; reset `sumber` setelah simpan.
+- Hitungan keranjang "N jenis · M item" + aria-live; toast "ditambahkan".
+- Tombol "Hapus" direset dari gaya native; target qty lebih besar.
+- Kartu produk tanpa badge huruf; state terpilih lebih tegas.
+- Legend chart redundan dihapus; titik status statis dihapus.
+- Login: tekstur kertas kembali, kelas layout, tombol lihat password.
+- Mobile: chip kategori satu baris scroll, caption tidak melayang, dekorasi matahari tidak menabrak CTA, kartu statistik terakhir selebar dua kolom.
+- Sinkronkan `DESIGN.md` (order:-1, pill koneksi) dan `PRODUCT.md` (halaman/stok yang tidak ada).
+- Verifikasi: 320/390/1440, keyboard, 0 overflow, 0 error konsol.
+
+## Task 10: Verifikasi akhir
+
+- `npm run verify` (125+ test, build), Playwright alur: tambah item → bayar → struk → selesai → lihat struk lagi.
+- Commit terpisah per task.
