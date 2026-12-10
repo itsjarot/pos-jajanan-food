@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { rupiah } from "@/lib/format";
+import { saranUang } from "@/lib/pos/uang";
 import type { MetodeBayar, TransaksiAntrean } from "@/lib/pos/types";
 import { useDialog } from "@/lib/useDialog";
 import { PilihanGrup } from "./PilihanGrup";
@@ -17,7 +18,8 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
   const [diterima, setDiterima] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const ref = useDialog<HTMLFormElement>(onTutup);
+  const ref = useDialog<HTMLFormElement>(onTutup, loading);
+  const inputUang = useRef<HTMLInputElement>(null);
 
   const tunai = diterima === "" ? null : Number(diterima);
   const kurang = metode === "TUNAI" && (tunai === null || tunai < transaksi.total);
@@ -42,7 +44,12 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
   }
 
   return (
-    <div className="modal-lapisan">
+    <div
+      className="modal-lapisan"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) event.preventDefault();
+      }}
+    >
       <form
         ref={ref}
         className="card modal-kartu"
@@ -66,7 +73,12 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
               { nilai: "TUNAI", label: "Tunai" },
               { nilai: "QRIS", label: "QRIS" },
             ]}
-            onPilih={setMetode}
+            onPilih={(next) => {
+              setMetode(next);
+              if (next === "TUNAI") {
+                requestAnimationFrame(() => inputUang.current?.focus());
+              }
+            }}
             rapat
           />
 
@@ -76,6 +88,7 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
                 Uang diterima
               </label>
               <input
+                ref={inputUang}
                 id="bayar-diterima"
                 className="form-control"
                 inputMode="numeric"
@@ -86,13 +99,32 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
                 placeholder="0"
                 data-autofocus
               />
-              {tunai !== null ? (
-                <p className="form-help">
-                  {kurang
+              <div className="uang-cepat">
+                <button
+                  type="button"
+                  className="btn btn-sm pilihan"
+                  onClick={() => setDiterima(String(transaksi.total))}
+                >
+                  Uang pas
+                </button>
+                {saranUang(transaksi.total).map((nilai) => (
+                  <button
+                    key={nilai}
+                    type="button"
+                    className="btn btn-sm pilihan"
+                    onClick={() => setDiterima(String(nilai))}
+                  >
+                    {rupiah(nilai)}
+                  </button>
+                ))}
+              </div>
+              <p className="form-help" role="status">
+                {tunai === null
+                  ? `Masukkan uang minimal ${rupiah(transaksi.total)}.`
+                  : kurang
                     ? `Kurang ${rupiah(transaksi.total - tunai)}`
                     : `Kembalian ${rupiah(kembalian ?? 0)}`}
-                </p>
-              ) : null}
+              </p>
             </div>
           ) : (
             <img
@@ -122,7 +154,12 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
             >
               {loading ? "Memproses…" : "Tandai lunas"}
             </button>
-            <button type="button" className="btn btn-secondary" onClick={onTutup}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onTutup}
+              disabled={loading}
+            >
               Batal
             </button>
           </div>

@@ -10,6 +10,7 @@ import type {
 } from "@/lib/pos/types";
 import {
   hapusItem,
+  pulihkanItem,
   tambahItem,
   totalKeranjang,
   ubahQty,
@@ -36,7 +37,7 @@ export function KasirClient({
   const [struk, setStruk] = useState<StrukTransaksi | null>(null);
   const [kosongkan, setKosongkan] = useState(false);
   const [undo, setUndo] = useState<{
-    item: ItemKeranjang;
+    items: ItemKeranjang[];
     nama: string;
   } | null>(null);
 
@@ -49,7 +50,10 @@ export function KasirClient({
   function handleHapus(key: string) {
     const dihapus = items.find((item) => item.key === key);
     if (!dihapus) return;
-    setUndo({ item: dihapus, nama: dihapus.varianNama });
+    setUndo((prev) => ({
+      items: [...(prev?.items ?? []), dihapus],
+      nama: dihapus.varianNama,
+    }));
     setItems((prev) => hapusItem(prev, key));
   }
 
@@ -58,6 +62,7 @@ export function KasirClient({
   }
 
   async function simpan(bayar: PembayaranInput): Promise<string | null> {
+    setUndo(null);
     const payload: TransaksiMasuk = {
       ...bayar,
       items: items.map((item) => ({
@@ -127,7 +132,8 @@ export function KasirClient({
           bahaya
           onKonfirmasi={() => {
             setItems([]);
-            setKosongkan(false);
+            setUndo(null);
+            return null;
           }}
           onTutup={() => setKosongkan(false)}
         />
@@ -135,12 +141,16 @@ export function KasirClient({
 
       {undo ? (
         <div className="toast-undo" role="status" aria-live="polite">
-          <span>{undo.nama} dihapus.</span>
+          <span role="status" aria-live="polite">
+            {undo.items.length > 1
+              ? `${undo.items.length} item dihapus.`
+              : `${undo.nama} dihapus.`}
+          </span>
           <button
             type="button"
             className="btn btn-sm btn-secondary"
             onClick={() => {
-              setItems((prev) => tambahItem(prev, undo.item));
+              setItems((prev) => pulihkanItem(prev, undo.items));
               setUndo(null);
             }}
           >

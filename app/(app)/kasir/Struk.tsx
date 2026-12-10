@@ -32,7 +32,7 @@ function jamWIB(iso: string): string {
   }).format(new Date(iso));
 }
 
-function tanggalWIB(iso: string): string {
+function tanggalTampil(iso: string): string {
   return new Intl.DateTimeFormat("id-ID", {
     timeZone: "Asia/Jakarta",
     day: "2-digit",
@@ -45,7 +45,7 @@ export function Struk({ transaksi, onTutup }: Props) {
   const [disalin, setDisalin] = useState(false);
   const ref = useDialog(onTutup);
   const jam = jamWIB(transaksi.waktu);
-  const tanggal = tanggalWIB(transaksi.waktu);
+  const tanggal = tanggalTampil(transaksi.waktu);
 
   const baris = transaksi.items.map((item) => {
     const subtotal = hitungSubtotal(
@@ -89,7 +89,12 @@ export function Struk({ transaksi, onTutup }: Props) {
   }
 
   return (
-    <div className="modal-lapisan">
+    <div
+      className="modal-lapisan"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) event.preventDefault();
+      }}
+    >
       <section
         ref={ref}
         className="card modal-kartu"

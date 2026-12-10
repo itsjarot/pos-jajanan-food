@@ -49,6 +49,13 @@ export function hapusItem(items: ItemKeranjang[], key: string): ItemKeranjang[] 
   return items.filter((item) => item.key !== key);
 }
 
+export function pulihkanItem(
+  items: ItemKeranjang[],
+  dihapus: ItemKeranjang[],
+): ItemKeranjang[] {
+  return dihapus.reduce((hasil, item) => tambahItem(hasil, item), items);
+}
+
 export function totalKeranjang(items: ItemKeranjang[]): number {
   return hitungTotal(
     items.map((item) => ({

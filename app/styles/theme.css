@@ -47,10 +47,6 @@ body {
 .topbar-kicker { color: #968477; }
 .topbar-page { color: #51423a; }
 .crumb-divider { color: #7d6a5a; }
-.connection-pill { border-color: #d8e4d1; color: #536c49; background: #f5f7ee; }
-.connection-pill::before { background: #718553; box-shadow: 0 0 0 3px #e7ecd9; }
-.connection-pill.is-preview { border-color: #efd8b8; color: #9a6729; background: #fff7e9; }
-.connection-pill.is-preview::before { background: #cf9141; box-shadow: 0 0 0 3px #f6ebd8; }
 .store-user { border-left-color: #e7dac9; color: #65554b; }
 .user-avatar { color: #6a533e; background: #eddfc9; }
 
@@ -194,7 +190,6 @@ body {
 .seller-qty small { color: #6f6258; font-size: 11px; }
 .form-help { color: #6f6258; font-size: 11px; }
 .form-control::placeholder { color: #7c6c60; }
-.connection-pill { font-size: 11px; }
 .badge-warning { color: #7a4e1b; }
 .product-card.is-selected { border-color: #b67a58; box-shadow: inset 0 0 0 1px #b67a58; }
 .topping-list { display: grid; gap: 4px; }
@@ -223,7 +218,6 @@ body {
   .topbar { padding: 0 14px; }
   .topbar-kicker { display: none; }
   .topbar-page { font-size: 13px; }
-  .connection-pill { display: none; }
   .store-user { padding-left: 0; border-left: 0; }
   .sidebar-nav { flex-wrap: wrap; overflow: visible; }
   .nav-item { flex: 1 1 calc(50% - 4px); min-height: 44px; padding: 0 10px; }
@@ -256,15 +250,18 @@ body {
   position: fixed;
   inset: 0;
   z-index: 60;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   padding: 16px;
+  overflow-y: auto;
   background: rgba(52, 42, 37, .45);
 }
 .modal-kartu {
   width: 100%;
   max-width: 430px;
-  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto 0;
   overflow: auto;
 }
 .modal-kartu:focus { outline: none; }
@@ -292,7 +289,7 @@ textarea.form-control { padding-top: 10px; padding-bottom: 10px; line-height: 1.
   font-size: 12px;
 }
 
-.sidebar :focus-visible, .btn-primary:focus-visible { outline-color: #fff8ed; }
+.sidebar :focus-visible, .skip-link:focus-visible { outline-color: #fff8ed; }
 
 .pilihan-grup { display: flex; flex-wrap: wrap; gap: 6px; }
 .pilihan { border-color: #e6d8c6; color: #645347; background: #fffaf2; }

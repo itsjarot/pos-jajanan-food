@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Topping } from "@/lib/pos/types";
 import {
   hapusItem,
+  pulihkanItem,
   tambahItem,
   totalKeranjang,
   ubahQty,
@@ -92,5 +93,26 @@ describe("totalKeranjang", () => {
 
   it("mengembalikan nol untuk keranjang kosong", () => {
     expect(totalKeranjang([])).toBe(0);
+  });
+});
+
+describe("pulihkanItem", () => {
+  it("mengembalikan beberapa item yang dihapus", () => {
+    const a = item({ key: "k1" });
+    const b = item({ key: "k2", varianId: "v2", varianNama: "Taro" });
+
+    const hasil = pulihkanItem([], [a, b]);
+
+    expect(hasil.map((baris) => baris.key)).toEqual(["k1", "k2"]);
+  });
+
+  it("menggabungkan qty dengan item yang sudah ada", () => {
+    const hasil = pulihkanItem(
+      [item({ key: "k1", qty: 2 })],
+      [item({ key: "k9", qty: 1 })],
+    );
+
+    expect(hasil).toHaveLength(1);
+    expect(hasil[0].qty).toBe(3);
   });
 });

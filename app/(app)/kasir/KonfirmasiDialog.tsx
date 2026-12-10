@@ -10,7 +10,7 @@ type Props = {
   bahaya?: boolean;
   butuhAlasan?: boolean;
   labelAlasan?: string;
-  onKonfirmasi: (alasan?: string) => void | Promise<void>;
+  onKonfirmasi: (alasan?: string) => Promise<string | null> | string | null;
   onTutup: () => void;
 };
 
@@ -25,30 +25,52 @@ export function KonfirmasiDialog({
   onTutup,
 }: Props) {
   const [alasan, setAlasan] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const ref = useDialog<HTMLDivElement>(onTutup);
+  const ref = useDialog<HTMLDivElement>(onTutup, loading);
   const id = useId();
 
   async function kirim() {
     setLoading(true);
-    await onKonfirmasi(butuhAlasan ? alasan.trim() : undefined);
-    setLoading(false);
+    setError(null);
+    try {
+      const pesan = await onKonfirmasi(butuhAlasan ? alasan.trim() : undefined);
+      if (pesan) {
+        setError(pesan);
+      } else {
+        onTutup();
+      }
+    } catch {
+      setError("Aksi gagal diproses. Coba lagi.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <div className="modal-lapisan">
+    <div
+      className="modal-lapisan"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) event.preventDefault();
+      }}
+    >
       <div
         ref={ref}
         className="card modal-kartu"
         role="dialog"
         aria-modal="true"
         aria-labelledby={id}
+        aria-describedby={deskripsi ? `${id}-deskripsi` : undefined}
       >
         <div className="card-header">
           <h2 id={id}>{judul}</h2>
         </div>
         <div className="card-body">
-          {deskripsi ? <p className="page-description">{deskripsi}</p> : null}
+          {deskripsi ? (
+            <p className="page-description" id={`${id}-deskripsi`}>
+              {deskripsi}
+            </p>
+          ) : null}
 
           {butuhAlasan ? (
             <div className="form-group">
@@ -67,6 +89,12 @@ export function KonfirmasiDialog({
             </div>
           ) : null}
 
+          {error ? (
+            <div className="alert alert-error mb-16" role="alert">
+              {error}
+            </div>
+          ) : null}
+
           <div className="modal-aksi">
             <button
               type="button"
@@ -80,6 +108,7 @@ export function KonfirmasiDialog({
               type="button"
               className="btn btn-secondary"
               onClick={onTutup}
+              disabled={loading}
               data-autofocus={butuhAlasan ? undefined : true}
             >
               Batal

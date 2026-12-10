@@ -52,6 +52,7 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
 
   async function kirim(event: FormEvent) {
     event.preventDefault();
+    if (!bisa) return;
     setError(null);
     setLoading(true);
 

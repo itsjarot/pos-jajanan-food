@@ -102,6 +102,7 @@ export function Keranjang({
                   <button
                     type="button"
                     className="text-link"
+                    aria-label={`Hapus ${item.varianNama}`}
                     onClick={() => onHapus(item.key)}
                   >
                     Hapus

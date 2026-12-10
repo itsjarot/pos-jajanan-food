@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { rupiah } from "@/lib/format";
 import { hitungSubtotal } from "@/lib/pos/harga";
 import type { ItemKeranjang } from "@/lib/pos/keranjang";
@@ -17,6 +17,7 @@ export function Katalog({ katalog, onTambah }: Props) {
   const [toppingIds, setToppingIds] = useState<string[]>([]);
   const [qty, setQty] = useState(1);
   const [catatan, setCatatan] = useState("");
+  const refsKategori = useRef<(HTMLButtonElement | null)[]>([]);
 
   const kategori = katalog.find((item) => item.id === kategoriId) ?? katalog[0];
   const varian = kategori?.varian.find((item) => item.id === varianId);
@@ -30,6 +31,36 @@ export function Katalog({ katalog, onTambah }: Props) {
         qty,
       )
     : 0;
+
+  function pindahKategori(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    const tombol = [
+      "ArrowRight",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowUp",
+      "Home",
+      "End",
+    ];
+    if (!tombol.includes(event.key)) return;
+    event.preventDefault();
+
+    let tujuan = index;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      tujuan = (index + 1) % katalog.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      tujuan = (index - 1 + katalog.length) % katalog.length;
+    } else if (event.key === "Home") {
+      tujuan = 0;
+    } else if (event.key === "End") {
+      tujuan = katalog.length - 1;
+    }
+
+    pilihKategori(katalog[tujuan].id);
+    refsKategori.current[tujuan]?.focus();
+  }
 
   function pilihKategori(id: string) {
     setKategoriId(id);
@@ -74,14 +105,19 @@ export function Katalog({ katalog, onTambah }: Props) {
     <section>
       <div className="toolbar product-toolbar">
         <div className="pilihan-grup" role="radiogroup" aria-label="Kategori">
-          {katalog.map((item) => (
+          {katalog.map((item, index) => (
             <button
               key={item.id}
+              ref={(el) => {
+                refsKategori.current[index] = el;
+              }}
               type="button"
               role="radio"
               aria-checked={item.id === kategori?.id}
+              tabIndex={item.id === kategori?.id ? 0 : -1}
               className="btn btn-sm pilihan"
               onClick={() => pilihKategori(item.id)}
+              onKeyDown={(event) => pindahKategori(event, index)}
             >
               {item.nama}
             </button>

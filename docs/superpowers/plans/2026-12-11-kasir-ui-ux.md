@@ -31,7 +31,7 @@
 **Files:** `app/(app)/kasir/Struk.tsx`, `lib/useDialog.ts`, `app/styles/*.css`
 
 - Hook `useDialog(onTutup)`: fokus awal `[data-autofocus]`, trap Tab, Escape menutup, kunci scroll body, kembalikan fokus.
-- Struk jadi overlay `role="dialog" aria-modal="true"`, nomor antrean >=48px, `aria-live`, tombol Salin/Tutup.
+- Struk jadi overlay `role="dialog" aria-modal="true"`, nomor antrean >=48px dan menjadi bagian dari accessible name dialog, tombol Salin/Tutup.
 - Verifikasi: setelah simpan, modal tampil & fokus di dalamnya; Escape menutup; nomor antrean terbaca; 0 error konsol.
 
 ## Task 4: Guardrail aksi destruktif
@@ -40,7 +40,7 @@
 
 - Konfirmasi untuk "Kosongkan keranjang" dan "Selesai".
 - "Batalkan" memakai dialog beralasan (textarea, maks 250), bukan `window.prompt`.
-- "Hapus" item: toast "Item dihapus · Urungkan" yang mengembalikan keranjang sebelumnya.
+- "Hapus" item: toast "Item dihapus · Urungkan" yang mengembalikan semua item yang dihapus dalam 6 detik.
 - Verifikasi: dialog muncul, Batal tidak mengubah state, konfirmasi menjalankan aksi; toast undo mengembalikan item.
 
 ## Task 5: Semantik kontrol, fokus, input uang
@@ -49,7 +49,7 @@
 
 - `PilihanGrup` memakai `role="radiogroup"` + `role="radio" aria-checked`; selected state netral (bukan terracotta).
 - Fokus ring dua warna (gelap di permukaan terang, terang di permukaan gelap/terracotta).
-- Uang: tombol "Uang pas", 3 saran denominasi (`saranUang`), autofocus saat memilih Tunai, alasan inline saat uang kurang, font input 16px di mobile.
+- Uang: tombol "Uang pas", hingga 3 saran denominasi (`saranUang`), autofocus saat memilih Tunai, alasan inline saat uang kurang, font input 16px di mobile.
 - TDD: tulis `tests/pos-uang.test.ts` RED dulu, lalu implementasi.
 - Verifikasi: radios mengumumkan `aria-checked`; denominasi mengisi input; tombol disabled punya alasan; 0 error konsol.
 

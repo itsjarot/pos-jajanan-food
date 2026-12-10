@@ -40,7 +40,6 @@ function barisItem(transaksi: TransaksiAntrean): string[] {
 export function Antrean({ antrean, selesai }: Props) {
   const router = useRouter();
   const [bayar, setBayar] = useState<TransaksiAntrean | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [konfirmasi, setKonfirmasi] = useState<{
     jenis: "selesai" | "batal";
     transaksi: TransaksiAntrean;
@@ -78,17 +77,14 @@ export function Antrean({ antrean, selesai }: Props) {
     return aksi(`/api/transaksi/${id}/bayar`, { metode, diterima });
   }
 
-  async function jalankanKonfirmasi(alasan?: string) {
-    if (!konfirmasi) return;
+  async function jalankanKonfirmasi(alasan?: string): Promise<string | null> {
+    if (!konfirmasi) return "Aksi tidak dikenali.";
     const { jenis, transaksi } = konfirmasi;
-    const pesan =
-      jenis === "selesai"
-        ? await aksi(`/api/antrean/${transaksi.id}/selesai`)
-        : await aksi(`/api/transaksi/${transaksi.id}/batal`, {
-            alasan: alasan ?? "",
-          });
-    setKonfirmasi(null);
-    setError(pesan);
+    return jenis === "selesai"
+      ? await aksi(`/api/antrean/${transaksi.id}/selesai`)
+      : await aksi(`/api/transaksi/${transaksi.id}/batal`, {
+          alasan: alasan ?? "",
+        });
   }
 
   function aksiTransaksi(transaksi: TransaksiAntrean) {
@@ -136,12 +132,6 @@ export function Antrean({ antrean, selesai }: Props) {
         </div>
       </div>
       <div className="card-body">
-        {error ? (
-          <div className="alert alert-error mb-16" role="alert">
-            {error}
-          </div>
-        ) : null}
-
         {antrean.length === 0 ? (
           <p className="empty-state">Belum ada pesanan yang diproses.</p>
         ) : (
