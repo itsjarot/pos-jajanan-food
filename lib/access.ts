@@ -39,10 +39,10 @@ export function decideAccess(
 
   const pages = session.role === "admin" ? ADMIN_PAGES : KASIR_PAGES;
   if (!pages.includes(pathname)) {
-    return {
-      type: "redirect",
-      to: session.role === "admin" ? "/" : "/kasir",
-    };
+    if (session.role === "kasir") {
+      return { type: "redirect", to: "/kasir?denied=1" };
+    }
+    return { type: "redirect", to: "/" };
   }
 
   return { type: "allow" };

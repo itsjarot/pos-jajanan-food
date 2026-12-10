@@ -6,7 +6,7 @@ import { requireRole } from "@/lib/guard";
 import { ambilRingkasan } from "@/lib/pos/ringkasan";
 
 export const metadata: Metadata = {
-  title: "Ringkasan · Jajanan Fooddd",
+  title: "Dashboard · Jajanan Fooddd",
 };
 
 export const dynamic = "force-dynamic";
@@ -33,7 +33,7 @@ export default async function DashboardPage() {
       <div className="page-header dashboard-head">
         <div>
           <span className="eyebrow">CATATAN OPERASIONAL</span>
-          <h1>Ringkasan</h1>
+          <h1>Dashboard</h1>
           <p className="page-description">
             Ritme penjualan dan aktivitas Jajanan Fooddd.
           </p>
@@ -64,7 +64,7 @@ export default async function DashboardPage() {
         <article className="card stat-card stat-card-strong">
           <div className="stat-top">
             <span>Pendapatan hari ini</span>
-            <span className="stat-icon">
+            <span className="stat-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M4 7.5h16v12H4zM4 10h16M8 15h3" />
                 <path d="M7 4.5h10" />
@@ -80,7 +80,7 @@ export default async function DashboardPage() {
         <article className="card stat-card">
           <div className="stat-top">
             <span>Pendapatan bulan ini</span>
-            <span className="stat-icon icon-sand">
+            <span className="stat-icon icon-sand" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <rect x="4" y="5.5" width="16" height="15" rx="2" />
                 <path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h2M14 14h2" />
@@ -96,7 +96,7 @@ export default async function DashboardPage() {
         <article className="card stat-card">
           <div className="stat-top">
             <span>Rata-rata transaksi</span>
-            <span className="stat-icon icon-blue">
+            <span className="stat-icon icon-blue" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M6 3.5h12v17l-2.5-1.7-3.5 1.7-3.5-1.7L6 20.5v-17Z" />
                 <path d="M9 8h6M9 12h6M9 16h3" />
@@ -114,14 +114,14 @@ export default async function DashboardPage() {
         <article className="card stat-card">
           <div className="stat-top">
             <span>Rata-rata pendapatan harian</span>
-            <span className="stat-icon icon-violet">
+            <span className="stat-icon icon-violet" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M4 19.5h16M6.5 16V11M12 16V5M17.5 16V8" />
               </svg>
             </span>
           </div>
           <div className="stat-value">{rupiah(rataHarian)}</div>
-          <div className="stat-note">Berdasarkan 7 hari kalender terakhir</div>
+          <div className="stat-note">7 hari kalender terakhir, termasuk hari ini</div>
         </article>
       </div>
 

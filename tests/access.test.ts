@@ -29,14 +29,17 @@ describe("decideAccess", () => {
     expect(decideAccess("/kasir", admin)).toEqual({ type: "allow" });
   });
 
-  it("mengalihkan kasir dari dashboard ke POS", () => {
-    expect(decideAccess("/", kasir)).toEqual({ type: "redirect", to: "/kasir" });
+  it("mengalihkan kasir dari dashboard ke POS dengan pesan izin", () => {
+    expect(decideAccess("/", kasir)).toEqual({ type: "redirect", to: "/kasir?denied=1" });
     expect(decideAccess("/kasir", kasir)).toEqual({ type: "allow" });
   });
 
   it("mengalihkan halaman lama yang sudah dipensiunkan", () => {
     expect(decideAccess("/produk", admin)).toEqual({ type: "redirect", to: "/" });
-    expect(decideAccess("/produk", kasir)).toEqual({ type: "redirect", to: "/kasir" });
+    expect(decideAccess("/produk", kasir)).toEqual({
+      type: "redirect",
+      to: "/kasir?denied=1",
+    });
   });
 
   it("mengizinkan kedua peran memanggil API POS", () => {

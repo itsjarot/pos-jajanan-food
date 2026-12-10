@@ -8,8 +8,13 @@ import { KasirClient } from "./KasirClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function KasirPage() {
+type KasirPageProps = {
+  searchParams: Promise<{ denied?: string }>;
+};
+
+export default async function KasirPage({ searchParams }: KasirPageProps) {
   await requireRole(["admin", "kasir"]);
+  const { denied } = await searchParams;
 
   const [katalog, antrean, selesai] = await Promise.all([
     ambilKatalog(),
@@ -32,6 +37,12 @@ export default async function KasirPage() {
           Terminal penjualan
         </span>
       </div>
+
+      {denied ? (
+        <div className="alert alert-error mb-16" role="alert">
+          Halaman Dashboard hanya untuk admin.
+        </div>
+      ) : null}
 
       <KasirClient katalog={katalog} antrean={antrean} selesai={selesai} />
     </>
