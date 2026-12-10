@@ -19,8 +19,8 @@ export default function GlobalError({
           }}
         >
           <section style={{ maxWidth: 460 }}>
-            <h1>Data tidak tersedia</h1>
-            <p>Koneksi ke database sedang bermasalah. Coba lagi beberapa saat.</p>
+            <h1>data sedang tidak tersedia, coba lagi nanti</h1>
+            <p>Tolong periksa kembali koneksi supabase</p>
             <button type="button" onClick={() => reset()}>
               Coba lagi
             </button>
