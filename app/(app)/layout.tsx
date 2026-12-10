@@ -12,6 +12,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <a className="skip-link" href="#konten">
+        Langsung ke konten
+      </a>
       <aside className="sidebar">
         <div className="brand">
           <Image
@@ -62,7 +65,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             </form>
           </div>
         </header>
-        <main className="content">{children}</main>
+        <main id="konten" tabIndex={-1} className="content">
+          {children}
+        </main>
       </div>
     </>
   );

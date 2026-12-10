@@ -216,7 +216,7 @@ body {
 .chart-date { color: #6f6258; font-size: 11px; }
 .chart-empty p { color: #6f6258; font-size: 12px; }
 .results-count { color: #6f6258; font-size: 11px; }
-.seller-rank { color: #6f6258; font-size: 11px; }
+.seller-rank { color: #6f6258; font-size: 12px; }
 .seller-qty small { color: #6f6258; font-size: 11px; }
 .inventory-stat-label { color: #6f6258; font-size: 11px; }
 .inventory-stat-note { color: #6f6258; font-size: 12px; }
@@ -267,3 +267,21 @@ body {
   .quantity-control button { width: 44px; height: 44px; }
   .quantity-control input { width: 40px; height: 44px; font-size: 13px; }
 }
+
+.skip-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  position: absolute;
+  left: 8px;
+  top: -56px;
+  z-index: 100;
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #fff8ed;
+  background: #7b3f2c;
+  font-size: 13px;
+  font-weight: 600;
+  transition: top .15s;
+}
+.skip-link:focus { top: 8px; }

@@ -126,7 +126,7 @@ export function Antrean({ antrean, selesai }: Props) {
       <div className="card-header">
         <div>
           <h2>Antrean masak</h2>
-          <span className="panel-caption">
+          <span className="panel-caption" role="status" aria-live="polite">
             {antrean.length} pesanan diproses · urut waktu masuk
           </span>
         </div>
@@ -160,11 +160,11 @@ export function Antrean({ antrean, selesai }: Props) {
               </div>
               <div style={{ display: "grid", gap: 4, margin: "4px 0 8px" }}>
                 {barisItem(transaksi).map((baris, index) => (
-                  <span key={index} className="text-muted" style={{ fontSize: 11 }}>
+                  <span key={index} className="text-muted" style={{ fontSize: 12 }}>
                     {baris}
                   </span>
                 ))}
-                <span className="text-muted" style={{ fontSize: 11 }}>
+                <span className="text-muted" style={{ fontSize: 12 }}>
                   Total {rupiah(transaksi.total)}
                 </span>
               </div>
