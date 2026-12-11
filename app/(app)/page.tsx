@@ -150,7 +150,9 @@ export default async function DashboardPage() {
                       }
                     />
                   </div>
-                  <span className="chart-value">{rupiah(titik.total)}</span>
+                  <span className="chart-value">
+                    {titik.total ? rupiah(titik.total) : "—"}
+                  </span>
                 </div>
               ))}
             </div>

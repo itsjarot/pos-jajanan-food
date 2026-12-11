@@ -35,10 +35,9 @@ export default async function KasirPage({ searchParams }: KasirPageProps) {
           <span className="eyebrow">PENJUALAN</span>
           <h1>Kasir</h1>
           <p className="page-description">
-            Pilih kategori, varian, dan topping, lalu simpan transaksi.
+            Ketuk varian untuk menambah pesanan, atur topping di keranjang.
           </p>
         </div>
-        <span className="page-context">Terminal penjualan</span>
       </div>
 
       {denied ? (

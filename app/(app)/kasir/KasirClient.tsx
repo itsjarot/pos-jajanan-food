@@ -13,9 +13,12 @@ import {
   pulihkanItem,
   tambahItem,
   totalKeranjang,
+  ubahItem,
   ubahQty,
   type ItemKeranjang,
+  type PerubahanItem,
 } from "@/lib/pos/keranjang";
+import { rupiah } from "@/lib/format";
 import { Katalog } from "./Katalog";
 import { Keranjang } from "./Keranjang";
 import { Pembayaran, type PembayaranInput } from "./Pembayaran";
@@ -23,6 +26,7 @@ import { Struk } from "./Struk";
 import { strukDariKeranjang, type StrukData } from "@/lib/pos/struk";
 import { Antrean } from "./Antrean";
 import { KonfirmasiDialog } from "./KonfirmasiDialog";
+import { UbahItemDialog } from "./UbahItemDialog";
 
 export function KasirClient({
   katalog,
@@ -36,6 +40,7 @@ export function KasirClient({
   const router = useRouter();
   const [items, setItems] = useState<ItemKeranjang[]>([]);
   const [struk, setStruk] = useState<StrukData | null>(null);
+  const [ubah, setUbah] = useState<ItemKeranjang | null>(null);
   const [kosongkan, setKosongkan] = useState(false);
   const [pesan, setPesan] = useState<{ id: number; teks: string } | null>(null);
   const [undo, setUndo] = useState<{
@@ -70,6 +75,20 @@ export function KasirClient({
     setPesan({
       id: Date.now(),
       teks: `${item.varianNama} ditambahkan ke pesanan.`,
+    });
+  }
+
+  function handleUbah(key: string, perubahan: PerubahanItem) {
+    setItems((prev) => ubahItem(prev, key, perubahan));
+  }
+
+  function kePembayaran() {
+    const kurangiGerak = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    document.getElementById("pembayaran")?.scrollIntoView({
+      behavior: kurangiGerak ? "auto" : "smooth",
+      block: "start",
     });
   }
 
@@ -140,6 +159,12 @@ export function KasirClient({
   }
 
   const total = totalKeranjang(items);
+  const jumlahItem = items.reduce((jumlah, item) => jumlah + item.qty, 0);
+  const toppingUbah = ubah
+    ? (katalog.find((kategori) =>
+        kategori.varian.some((varian) => varian.id === ubah.varianId),
+      )?.topping ?? [])
+    : [];
 
   return (
     <>
@@ -192,6 +217,15 @@ export function KasirClient({
         </div>
       ) : null}
 
+      {ubah ? (
+        <UbahItemDialog
+          item={ubah}
+          pilihanTopping={toppingUbah}
+          onSimpan={handleUbah}
+          onTutup={() => setUbah(null)}
+        />
+      ) : null}
+
       <div className="cashier-layout">
         <Katalog katalog={katalog} onTambah={handleTambah} />
         <div className="kasir-side">
@@ -199,6 +233,7 @@ export function KasirClient({
             items={items}
             total={total}
             onUbahQty={(key, qty) => setItems((prev) => ubahQty(prev, key, qty))}
+            onUbah={setUbah}
             onHapus={handleHapus}
             onKosongkan={() => setKosongkan(true)}
           />
@@ -209,6 +244,18 @@ export function KasirClient({
           />
         </div>
       </div>
+
+      {items.length > 0 ? (
+        <div className="kasir-bar">
+          <div>
+            <span className="kasir-bar-label">{jumlahItem} item</span>
+            <strong>{rupiah(total)}</strong>
+          </div>
+          <button type="button" className="btn btn-primary" onClick={kePembayaran}>
+            Lanjut bayar
+          </button>
+        </div>
+      ) : null}
 
       <Antrean antrean={antrean} selesai={selesai} />
     </>

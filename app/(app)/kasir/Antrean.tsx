@@ -57,11 +57,13 @@ export function Antrean({ antrean, selesai }: Props) {
   const router = useRouter();
   const [bayar, setBayar] = useState<TransaksiAntrean | null>(null);
   const [lihat, setLihat] = useState<TransaksiAntrean | null>(null);
+  const [semuaSelesai, setSemuaSelesai] = useState(false);
   const [konfirmasi, setKonfirmasi] = useState<{
     jenis: "selesai" | "batal";
     transaksi: TransaksiAntrean;
   } | null>(null);
   const hariIni = tanggalWITA(new Date().toISOString());
+  const selesaiTampil = semuaSelesai ? selesai : selesai.slice(0, 3);
 
   async function aksi(url: string, body?: unknown): Promise<string | null> {
     try {
@@ -259,8 +261,21 @@ export function Antrean({ antrean, selesai }: Props) {
               </div>
             </div>
             <div className="queue-list">
-              {selesai.map((transaksi) => barisAntrean(transaksi, "selesai"))}
+              {selesaiTampil.map((transaksi) =>
+                barisAntrean(transaksi, "selesai"),
+              )}
             </div>
+            {selesai.length > 3 ? (
+              <button
+                type="button"
+                className="btn btn-ghost btn-block queue-more"
+                onClick={() => setSemuaSelesai((nilai) => !nilai)}
+              >
+                {semuaSelesai
+                  ? "Ringkas daftar"
+                  : `Lihat semua ${selesai.length} pesanan`}
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>

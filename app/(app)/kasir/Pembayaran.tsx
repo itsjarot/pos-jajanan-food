@@ -81,7 +81,7 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
 
   if (disabled) {
     return (
-      <section className="card payment-menunggu">
+      <section className="card payment-menunggu" id="pembayaran">
         <div className="card-header">
           <div>
             <h2>Pembayaran</h2>
@@ -98,7 +98,7 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
   }
 
   return (
-    <form className="card" onSubmit={kirim}>
+    <form className="card" id="pembayaran" onSubmit={kirim}>
       <div className="card-header">
         <div>
           <h2>Pembayaran</h2>

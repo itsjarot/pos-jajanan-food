@@ -49,6 +49,26 @@ export function hapusItem(items: ItemKeranjang[], key: string): ItemKeranjang[] 
   return items.filter((item) => item.key !== key);
 }
 
+export type PerubahanItem = Partial<
+  Pick<ItemKeranjang, "topping" | "qty" | "catatan">
+>;
+
+export function ubahItem(
+  items: ItemKeranjang[],
+  key: string,
+  perubahan: PerubahanItem,
+): ItemKeranjang[] {
+  if (
+    perubahan.qty !== undefined &&
+    (!Number.isInteger(perubahan.qty) || perubahan.qty < 1)
+  ) {
+    return items;
+  }
+  return items.map((item) =>
+    item.key === key ? { ...item, ...perubahan } : item,
+  );
+}
+
 export function pulihkanItem(
   items: ItemKeranjang[],
   dihapus: ItemKeranjang[],

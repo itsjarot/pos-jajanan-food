@@ -8,6 +8,7 @@ type Props = {
   items: ItemKeranjang[];
   total: number;
   onUbahQty: (key: string, qty: number) => void;
+  onUbah: (item: ItemKeranjang) => void;
   onHapus: (key: string) => void;
   onKosongkan: () => void;
 };
@@ -16,6 +17,7 @@ export function Keranjang({
   items,
   total,
   onUbahQty,
+  onUbah,
   onHapus,
   onKosongkan,
 }: Props) {
@@ -105,14 +107,24 @@ export function Keranjang({
                       +
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    className="text-link"
-                    aria-label={`Hapus ${item.varianNama}`}
-                    onClick={() => onHapus(item.key)}
-                  >
-                    Hapus
-                  </button>
+                  <div className="summary-aksi-grup">
+                    <button
+                      type="button"
+                      className="text-link"
+                      aria-label={`Ubah ${item.varianNama}`}
+                      onClick={() => onUbah(item)}
+                    >
+                      Ubah
+                    </button>
+                    <button
+                      type="button"
+                      className="text-link"
+                      aria-label={`Hapus ${item.varianNama}`}
+                      onClick={() => onHapus(item.key)}
+                    >
+                      Hapus
+                    </button>
+                  </div>
                 </div>
               </div>
             );

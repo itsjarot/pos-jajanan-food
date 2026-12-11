@@ -54,7 +54,6 @@ body {
 .page-header h1 { color: #382b25; font-family: var(--font-fraunces), Georgia, serif; font-size: 30px; font-weight: 600; letter-spacing: -.65px; }
 .page-description { color: #82736a; }
 .eyebrow { color: #a95d42; letter-spacing: 1.45px; }
-.page-context { border-color: #e6d9c8; color: #76675e; background: #fbf7ef; }
 
 .dashboard-head {
   position: relative;
@@ -183,7 +182,6 @@ body {
 .form-help { color: #6f6258; font-size: 11px; }
 .form-control::placeholder { color: #7c6c60; }
 .badge-warning { color: #7a4e1b; }
-.product-card.is-selected { border-color: #b67a58; box-shadow: inset 0 0 0 1px #b67a58; }
 .topping-list { display: grid; gap: 4px; }
 .topping-option { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; cursor: pointer; }
 .kasir-side { display: grid; gap: 15px; align-content: start; }
@@ -365,7 +363,6 @@ button.text-link { border: 0; padding: 0; background: transparent; }
 }
 
 .product-name { font-size: 13px; }
-.product-card.is-selected { background: #fdf1e7; box-shadow: inset 0 0 0 1px #b67a58; }
 .icon-blue { color: #8a5f47; background: #f6e9dc; }
 .icon-violet { color: #80626e; background: #f3ecee; }
 
@@ -432,4 +429,40 @@ button.text-link { border: 0; padding: 0; background: transparent; }
   margin-top: 0;
   padding-top: 3px;
   font-size: 16px;
+}
+
+/* ── Aksi cepat keranjang ───────────────────────────────────── */
+.summary-aksi-grup { display: flex; align-items: center; gap: 12px; }
+.queue-more { margin-top: 12px; }
+
+/* Bar aksi bawah di layar kecil */
+.kasir-bar { display: none; }
+
+@media (max-width: 860px) {
+  .kasir-bar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 15px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid #e4d4c2;
+    background: #fffaf2;
+    box-shadow: 0 -6px 18px rgba(64, 43, 32, .08);
+  }
+  .kasir-bar-label { display: block; color: #6f6258; font-size: 11px; }
+  .kasir-bar strong {
+    display: block;
+    color: #49342b;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .toast-undo { bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .content { padding-bottom: 92px; }
 }

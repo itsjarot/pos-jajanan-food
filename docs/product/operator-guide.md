@@ -22,14 +22,15 @@ Halaman ini hanya terbuka untuk akun `admin`; kasir yang membuka `/` langsung di
 ## 3. Alur Walk-in
 
 1. Pilih kategori (Pisang Kembung, Piscok Lumer, Pisang Pasir, Risol, Es Teh).
-2. Pilih varian.
-3. Pilih topping bila ada (boleh lebih dari satu; harga mengikuti kategori).
-4. Atur jumlah dan isi catatan bila perlu, lalu **Tambah ke keranjang**.
-5. Di panel Pembayaran: sumber **Walk-in**, metode **Tunai** atau **QRIS**.
+2. Ketuk varian; item langsung masuk keranjang dengan jumlah 1.
+3. Untuk topping, jumlah lain, atau catatan: tekan **Ubah** pada baris keranjang, atur (topping boleh lebih dari satu, harga mengikuti kategori), lalu **Simpan**.
+4. Di panel Pembayaran: sumber **Walk-in**, metode **Tunai** atau **QRIS**.
    - Tunai: masukkan uang diterima; kembalian muncul otomatis.
    - QRIS: tunjukkan gambar QR, lalu konfirmasi setelah pelanggan membayar.
-6. **Simpan transaksi**. Struk muncul dengan nomor antrean.
-7. Tekan **Salin teks** untuk mengirim ringkasan ke WhatsApp pelanggan.
+5. **Simpan transaksi**. Struk muncul dengan nomor antrean.
+6. Tekan **Salin teks** untuk mengirim ringkasan ke WhatsApp pelanggan.
+
+> Di layar kecil, bar bawah menampilkan jumlah item, total, dan tombol **Lanjut bayar** kapan pun keranjang berisi item.
 
 ## 4. Alur Order WA
 

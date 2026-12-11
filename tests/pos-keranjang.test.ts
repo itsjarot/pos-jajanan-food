@@ -6,6 +6,7 @@ import {
   ringkasKeranjang,
   tambahItem,
   totalKeranjang,
+  ubahItem,
   ubahQty,
   type ItemKeranjang,
 } from "@/lib/pos/keranjang";
@@ -80,6 +81,34 @@ describe("hapusItem", () => {
     const hasil = hapusItem([item({ key: "k1" }), item({ key: "k2" })], "k1");
     expect(hasil).toHaveLength(1);
     expect(hasil[0].key).toBe("k2");
+  });
+});
+
+describe("ubahItem", () => {
+  it("mengubah qty, topping, dan catatan item", () => {
+    const hasil = ubahItem([item()], "k1", {
+      qty: 3,
+      topping: [topping("a", 2000)],
+      catatan: "tanpa gula",
+    });
+
+    expect(hasil[0]).toMatchObject({ qty: 3, catatan: "tanpa gula" });
+    expect(hasil[0].topping.map((baris) => baris.id)).toEqual(["a"]);
+    expect(hasil[0].key).toBe("k1");
+  });
+
+  it("menolak qty kurang dari 1 dan mengembalikan daftar lama", () => {
+    const awal = [item({ qty: 2 })];
+    expect(ubahItem(awal, "k1", { qty: 0 })).toBe(awal);
+    expect(ubahItem(awal, "k1", { qty: 1.5 })).toBe(awal);
+  });
+
+  it("tidak menyentuh item lain", () => {
+    const awal = [item({ key: "k1" }), item({ key: "k2", qty: 2 })];
+    const hasil = ubahItem(awal, "k1", { qty: 5 });
+
+    expect(hasil[0].qty).toBe(5);
+    expect(hasil[1]).toBe(awal[1]);
   });
 });
 

@@ -78,8 +78,8 @@ Keduanya memakai satu aplikasi web di booth. Admin tidak lagi read-only di POS.
 ## 6. Alur Utama
 
 ### 6.1 Walk-in
-1. Kasir membuka POS, memilih kategori → varian → topping (opsional) → qty → catatan.
-2. Item masuk keranjang; total dihitung ulang otomatis.
+1. Kasir membuka POS, memilih kategori, lalu mengetuk varian; item langsung masuk keranjang dengan qty 1.
+2. Topping (opsional), qty, dan catatan diatur dari tombol **Ubah** pada baris keranjang; total dihitung ulang otomatis.
 3. Kasir memilih `Walk_in`, nama pemesan opsional, metode `TUNAI` atau `QRIS`.
 4. Simpan → transaksi `LUNAS`, `paid_at` terisi, nomor antrean diberikan, status dapur `DIPROSES`.
 5. Struk digital tampil; kasir dapat menyalin teks untuk WhatsApp.
@@ -111,11 +111,11 @@ Sama seperti walk-in, tetapi sumber `Order_WA`, nama pemesan wajib, dan status `
 4. Harga yang dipakai selalu harga di database, bukan nilai dari browser.
 
 ### R2. Pemilihan item
-1. Varian tidak dapat dipilih sebelum kategori dipilih; UI menonaktifkan pilihan dan memberi pesan.
-2. Mengganti kategori sebelum item masuk keranjang mereset varian dan topping terpilih.
-3. Kasir dapat memilih 0 hingga seluruh topping aktif pada kategori tersebut; satu topping maksimal sekali per item.
-4. Subtotal item = (harga varian + jumlah harga topping terpilih) × qty; berubah <500 ms saat topping/qty diubah.
-5. Risol dan Es Teh langsung masuk keranjang tanpa langkah topping (<1 detik).
+1. Varian yang tampil hanya milik kategori terpilih.
+2. Mengetuk varian langsung menambahkan 1 item ke keranjang tanpa langkah konfirmasi.
+3. Topping, qty, dan catatan diatur lewat dialog **Ubah** pada baris keranjang; kasir dapat memilih 0 hingga seluruh topping aktif kategori tersebut, satu topping maksimal sekali per item.
+4. Subtotal item = (harga varian + jumlah harga topping terpilih) × qty; berubah <500 ms saat topping/qty diubah di dialog.
+5. Item dengan varian, topping, dan catatan identik digabung qty-nya.
 6. Kategori/varian `Habis` tidak dapat ditambahkan.
 
 ### R3. Keranjang
