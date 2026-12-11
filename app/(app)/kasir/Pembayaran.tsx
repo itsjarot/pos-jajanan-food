@@ -85,13 +85,10 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
         <div className="card-header">
           <div>
             <h2>Pembayaran</h2>
-            <span className="panel-caption">Menunggu item</span>
+            <span className="panel-caption">
+              Aktif setelah ada item di pesanan
+            </span>
           </div>
-        </div>
-        <div className="card-body">
-          <p className="payment-menunggu-teks">
-            Tambahkan item ke pesanan untuk mulai pembayaran.
-          </p>
         </div>
       </section>
     );

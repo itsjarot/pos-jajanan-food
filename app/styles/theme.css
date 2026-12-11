@@ -157,6 +157,12 @@ body {
 .order-mark { color: #9a5940; background: #f4e7da; }
 .order-summary .summary-total { border-top-color: #ebdfd1; color: #75665a; }
 .order-summary .summary-total strong { color: #49342b; font-family: var(--font-fraunces), Georgia, serif; font-size: 23px; }
+#pembayaran .card-header { min-height: 55px; background: #fbf4e9; }
+/* Penanda "kamu di sini": satu aksen, hanya pada panel yang sedang dipakai. */
+.order-summary:focus-within,
+#pembayaran:focus-within {
+  box-shadow: inset 3px 0 #b6573d, 0 2px 8px rgba(68, 46, 34, .025);
+}
 .summary-item { border-bottom-color: #eee3d6; }
 .summary-item .summary-row { color: #51433a; }
 .summary-row .price, .price { color: #4d3e34; }
@@ -411,7 +417,6 @@ button.text-link { border: 0; padding: 0; background: transparent; }
 .summary-item .text-link { min-height: 44px; }
 .btn:disabled { opacity: 1; border-color: #e7dac9; color: #8a7a6d; background: #f0e6da; box-shadow: none; transform: none; }
 .btn-primary:disabled { color: #8a6a5a; background: #f0ddd2; box-shadow: none; }
-.payment-menunggu-teks { margin: 0; color: #6f6258; font-size: 12px; }
 
 @media (min-width: 621px) {
   .quantity-control button { width: 32px; height: 32px; }
