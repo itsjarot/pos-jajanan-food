@@ -65,7 +65,7 @@ export function UbahItemDialog({
       >
         <div className="card-header">
           <div>
-            <h2 id={`${id}-judul`}>Ubah {item.varianNama}</h2>
+            <h2 id={`${id}-judul`}>Catatan {item.varianNama}</h2>
             <span className="panel-caption">{item.kategoriNama}</span>
           </div>
         </div>

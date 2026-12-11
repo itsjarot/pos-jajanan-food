@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { rupiah } from "@/lib/format";
+import { angka, rupiah } from "@/lib/format";
 import { saranUang } from "@/lib/pos/uang";
 import type { MetodeBayar, Sumber, TransaksiMasuk } from "@/lib/pos/types";
 import { PilihanGrup } from "./PilihanGrup";
@@ -102,15 +102,39 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
       <div className="card-header">
         <div>
           <h2>Pembayaran</h2>
-          <span className="panel-caption">Total {rupiah(total)}</span>
+          <span className="panel-caption">Detail pembayaran</span>
         </div>
       </div>
       <div className="card-body">
+        <div className="bayar-angka">
+          <div className="bayar-angka-baris">
+            <span>Total</span>
+            <strong className="bayar-total">{rupiah(total)}</strong>
+          </div>
+          {perluUang ? (
+            <div
+              className={`bayar-angka-baris ${
+                tunai === null ? "" : kurang ? "is-kurang" : "is-kembalian"
+              }`}
+              role="status"
+            >
+              <span>
+                {tunai === null ? "Uang diterima" : kurang ? "Kurang" : "Kembalian"}
+              </span>
+              <strong>
+                {tunai === null
+                  ? "—"
+                  : rupiah(kurang ? total - tunai : (kembalian ?? 0))}
+              </strong>
+            </div>
+          ) : null}
+        </div>
+
         <PilihanGrup
           label="Sumber pesanan"
           nilai={sumber}
           opsi={[
-            { nilai: "WALK_IN", label: "Walk-in" },
+            { nilai: "WALK_IN", label: "Di tempat" },
             { nilai: "ORDER_WA", label: "Order WA" },
           ]}
           onPilih={pilihSumber}
@@ -169,7 +193,7 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
                   id="uang-diterima"
                   className="form-control"
                   inputMode="numeric"
-                  value={diterima}
+                  value={diterima ? angka(diterima) : ""}
                   onChange={(event) =>
                     setDiterima(
                       event.target.value.replace(/\D/g, "").slice(0, 9),
@@ -197,15 +221,6 @@ export function Pembayaran({ total, disabled, onSimpan }: Props) {
                       </button>
                     ))}
                   </div>
-                ) : null}
-                {total > 0 ? (
-                  <p className="form-help" role="status">
-                    {tunai === null
-                      ? `Masukkan uang minimal ${rupiah(total)}.`
-                      : kurang
-                        ? `Kurang ${rupiah(total - tunai)}`
-                        : `Kembalian ${rupiah(kembalian ?? 0)}`}
-                  </p>
                 ) : null}
               </div>
             ) : (

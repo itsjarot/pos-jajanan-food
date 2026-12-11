@@ -111,10 +111,10 @@ export function Keranjang({
                     <button
                       type="button"
                       className="text-link"
-                      aria-label={`Ubah ${item.varianNama}`}
+                      aria-label={`Catatan ${item.varianNama}`}
                       onClick={() => onUbah(item)}
                     >
-                      Ubah
+                      Catatan
                     </button>
                     <button
                       type="button"

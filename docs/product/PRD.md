@@ -10,14 +10,14 @@
 
 ## 1. Latar & Masalah
 
-Jajanan Fooddd (`@jajanan_fooddd`, Jl. Pettarani 2) adalah bisnis kuliner satu booth yang menjual jajanan berbahan dasar pisang (Pisang Kembung, Piscok Lumer, Pisang Pasir), Risol, dan Es Teh. Pesanan datang langsung (*walk-in*) maupun lewat WhatsApp (*Order WA*), dan sebagian dibayar saat diambil.
+Jajanan Fooddd (`@jajanan_fooddd`, Jl. Pettarani 2) adalah bisnis kuliner satu booth yang menjual jajanan berbahan dasar pisang (Pisang Kembung, Piscok Lumer, Pisang Pasir), Risol, dan Es Teh. Pesanan di tempat maupun lewat WhatsApp (*Order WA*), dan sebagian dibayar saat diambil.
 
 Pencatatan manual membuat tiga hal rawan salah: harga topping yang berbeda per kategori, antrean masak yang tidak sesuai urutan, dan kas shift yang tidak bisa direkonsiliasi. Aplikasi ini menggantikan pencatatan manual dengan POS web + panel admin, tanpa printer fisik.
 
 ## 2. Tujuan & Non-goals
 
 ### Tujuan
-- Mencatat transaksi walk-in dan Order WA dengan harga yang dihitung server, bukan browser.
+- Mencatat transaksi di tempat dan Order WA dengan harga yang dihitung server, bukan browser.
 - Menjaga antrean masak tetap FIFO dan tidak salah topping.
 - Mengakui uang pada saat dibayar, sehingga omzet dan kas konsisten.
 - Menyediakan rekap shift yang bisa diaudit pemilik (fase 2).
@@ -58,7 +58,7 @@ Keduanya memakai satu aplikasi web di booth. Admin tidak lagi read-only di POS.
 1. Katalog 3 lapis + seed menu (§7 R1)
 2. Pemilihan item + topping per kategori (§7 R2)
 3. Keranjang, catatan item, kuantitas, total (§7 R3)
-4. Sumber pesanan walk-in / Order WA + open bill (§7 R4)
+4. Sumber pesanan di tempat / Order WA + open bill (§7 R4)
 5. Pembayaran tunai & QRIS (QR statis ditampilkan di layar) (§7 R5, R6)
 6. Struk digital + salin teks WA + antrean FIFO + nomor antrean (§7 R7)
 7. Login admin/kasir; admin boleh operasi POS (§7 R8)
@@ -77,15 +77,15 @@ Keduanya memakai satu aplikasi web di booth. Admin tidak lagi read-only di POS.
 
 ## 6. Alur Utama
 
-### 6.1 Walk-in
+### 6.1 Di tempat
 1. Kasir membuka POS, memilih kategori, lalu mengetuk varian; item langsung masuk keranjang dengan qty 1.
-2. Topping (opsional), qty, dan catatan diatur dari tombol **Ubah** pada baris keranjang; total dihitung ulang otomatis.
-3. Kasir memilih `Walk_in`, nama pemesan opsional, metode `TUNAI` atau `QRIS`.
+2. Topping (opsional), qty, dan catatan diatur lewat tombol **Catatan** pada baris keranjang; total dihitung ulang otomatis.
+3. Kasir memilih `Di tempat`, nama pemesan opsional, metode `TUNAI` atau `QRIS`.
 4. Simpan → transaksi `LUNAS`, `paid_at` terisi, nomor antrean diberikan, status dapur `DIPROSES`.
 5. Struk digital tampil; kasir dapat menyalin teks untuk WhatsApp.
 
 ### 6.2 Order WA lunas di muka
-Sama seperti walk-in, tetapi sumber `Order_WA`, nama pemesan wajib, dan status `LUNAS` dengan metode `TUNAI`/`QRIS`.
+Sama seperti pesanan di tempat, tetapi sumber `Order_WA`, nama pemesan wajib, dan status `LUNAS` dengan metode `TUNAI`/`QRIS`.
 
 ### 6.3 Order WA bayar saat ambil (open bill)
 1. Kasir membuat transaksi `Order_WA` dengan status `BELUM_BAYAR`; `paid_at` kosong.
@@ -113,7 +113,7 @@ Sama seperti walk-in, tetapi sumber `Order_WA`, nama pemesan wajib, dan status `
 ### R2. Pemilihan item
 1. Varian yang tampil hanya milik kategori terpilih.
 2. Mengetuk varian langsung menambahkan 1 item ke keranjang tanpa langkah konfirmasi.
-3. Topping, qty, dan catatan diatur lewat dialog **Ubah** pada baris keranjang; kasir dapat memilih 0 hingga seluruh topping aktif kategori tersebut, satu topping maksimal sekali per item.
+3. Topping, qty, dan catatan diatur lewat dialog **Catatan** pada baris keranjang; kasir dapat memilih 0 hingga seluruh topping aktif kategori tersebut, satu topping maksimal sekali per item.
 4. Subtotal item = (harga varian + jumlah harga topping terpilih) × qty; berubah <500 ms saat topping/qty diubah di dialog.
 5. Item dengan varian, topping, dan catatan identik digabung qty-nya.
 6. Kategori/varian `Habis` tidak dapat ditambahkan.
@@ -125,7 +125,7 @@ Sama seperti walk-in, tetapi sumber `Order_WA`, nama pemesan wajib, dan status `
 4. Mengosongkan keranjang mereset transaksi aktif dan menampilkan empty state.
 
 ### R4. Sumber pesanan
-1. Pilihan `Walk_in` atau `Order_WA` per transaksi.
+1. Pilihan `Di tempat` atau `Order_WA` per transaksi.
 2. `Order_WA` wajib nama pemesan 1–50 karakter; status awal `LUNAS` atau `BELUM_BAYAR`.
 3. `Walk_in` boleh tanpa nama; wajib `LUNAS` saat simpan.
 4. Open bill (`BELUM_BAYAR`) dapat dilunasi dari daftar pesanan aktif; setelah lunas status dan `paid_at` diperbarui dan tidak dapat diubah kembali.
@@ -282,7 +282,7 @@ Tidak ada pertanyaan terbuka yang menghambat Fase 0.
 ## 15. Definisi Selesai (MVP)
 
 - Semua R1–R9 lulus acceptance criteria dan diuji di perangkat target.
-- Transaksi walk-in dan open bill WA dapat dibuat, dibayar, dan ditampilkan struknya.
+- Transaksi di tempat dan open bill WA dapat dibuat, dibayar, dan ditampilkan struknya.
 - Nomor antrean unik per hari dan urutan FIFO benar.
 - Tidak ada perhitungan harga di klien yang dipercaya server.
 - `npm test` dan build lulus; tidak ada error konsol pada alur utama.

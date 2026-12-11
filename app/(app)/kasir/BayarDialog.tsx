@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { rupiah } from "@/lib/format";
+import { angka, rupiah } from "@/lib/format";
 import { saranUang } from "@/lib/pos/uang";
 import type { MetodeBayar, TransaksiAntrean } from "@/lib/pos/types";
 import { useDialog } from "@/lib/useDialog";
@@ -66,6 +66,30 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
           </div>
         </div>
         <div className="card-body">
+          <div className="bayar-angka">
+            <div className="bayar-angka-baris">
+              <span>Total</span>
+              <strong className="bayar-total">{rupiah(transaksi.total)}</strong>
+            </div>
+            {metode === "TUNAI" ? (
+              <div
+                className={`bayar-angka-baris ${
+                  tunai === null ? "" : kurang ? "is-kurang" : "is-kembalian"
+                }`}
+                role="status"
+              >
+                <span>
+                  {tunai === null ? "Uang diterima" : kurang ? "Kurang" : "Kembalian"}
+                </span>
+                <strong>
+                  {tunai === null
+                    ? "—"
+                    : rupiah(kurang ? transaksi.total - tunai : (kembalian ?? 0))}
+                </strong>
+              </div>
+            ) : null}
+          </div>
+
           <PilihanGrup
             label="Metode bayar"
             nilai={metode}
@@ -92,7 +116,7 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
                 id="bayar-diterima"
                 className="form-control"
                 inputMode="numeric"
-                value={diterima}
+                value={diterima ? angka(diterima) : ""}
                 onChange={(event) =>
                   setDiterima(event.target.value.replace(/\D/g, "").slice(0, 9))
                 }
@@ -118,13 +142,6 @@ export function BayarDialog({ transaksi, onBayar, onTutup }: Props) {
                   </button>
                 ))}
               </div>
-              <p className="form-help" role="status">
-                {tunai === null
-                  ? `Masukkan uang minimal ${rupiah(transaksi.total)}.`
-                  : kurang
-                    ? `Kurang ${rupiah(transaksi.total - tunai)}`
-                    : `Kembalian ${rupiah(kembalian ?? 0)}`}
-              </p>
             </div>
           ) : (
             <img

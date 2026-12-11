@@ -19,6 +19,7 @@ export type Ringkasan = {
   omzetBulan: number;
   transaksiBulan: number;
   rataBulan: number;
+  deltaHari: { nilai: number; persen: number | null; kemarin: number };
   grafik: TitikGrafik[];
   terlaris: { nama: string; qty: number }[];
 };
@@ -85,6 +86,11 @@ export function ringkasDari(
     };
   });
 
+  const kemarin = new Date(dasar);
+  kemarin.setUTCDate(kemarin.getUTCDate() - 1);
+  const omzetKemarin = perHari.get(kemarin.toISOString().slice(0, 10)) ?? 0;
+  const nilaiDelta = omzetHari - omzetKemarin;
+
   const terjual = new Map<string, number>();
   for (const baris of item) {
     const kunci = `${baris.nama_kategori}\u0000${baris.nama_varian}`;
@@ -108,6 +114,11 @@ export function ringkasDari(
     omzetBulan,
     transaksiBulan,
     rataBulan: transaksiBulan ? Math.floor(omzetBulan / transaksiBulan) : 0,
+    deltaHari: {
+      nilai: nilaiDelta,
+      persen: omzetKemarin > 0 ? Math.round((nilaiDelta / omzetKemarin) * 100) : null,
+      kemarin: omzetKemarin,
+    },
     grafik,
     terlaris,
   };

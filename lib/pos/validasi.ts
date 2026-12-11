@@ -120,7 +120,7 @@ export function parseTransaksi(data: unknown): ParseResult<TransaksiMasuk> {
     return { ok: false, error: "Nama pemesan wajib diisi untuk Order WA" };
   }
   if (sumber === "WALK_IN" && statusBayar === "BELUM_BAYAR") {
-    return { ok: false, error: "Walk-in harus lunas" };
+    return { ok: false, error: "Pesanan di tempat harus lunas" };
   }
 
   let metode: MetodeBayar | undefined;

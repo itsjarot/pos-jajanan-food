@@ -18,7 +18,7 @@ type Props = {
 
 function namaTampil(transaksi: TransaksiAntrean): string {
   if (transaksi.nama_pemesan) return transaksi.nama_pemesan;
-  return transaksi.sumber === "WALK_IN" ? "Pelanggan walk-in" : "Order WA";
+  return transaksi.sumber === "WALK_IN" ? "Pelanggan" : "Order WA";
 }
 
 function nomorTampil(

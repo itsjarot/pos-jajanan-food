@@ -47,12 +47,13 @@ export function KasirClient({
     items: ItemKeranjang[];
     nama: string;
   } | null>(null);
+  const [jedaUndo, setJedaUndo] = useState(false);
 
   useEffect(() => {
-    if (!undo) return;
-    const timer = setTimeout(() => setUndo(null), 6000);
+    if (!undo || jedaUndo) return;
+    const timer = setTimeout(() => setUndo(null), 15000);
     return () => clearTimeout(timer);
-  }, [undo]);
+  }, [undo, jedaUndo]);
 
   useEffect(() => {
     if (!pesan) return;
@@ -67,6 +68,7 @@ export function KasirClient({
       items: [...(prev?.items ?? []), dihapus],
       nama: dihapus.varianNama,
     }));
+    setJedaUndo(false);
     setItems((prev) => hapusItem(prev, key));
   }
 
@@ -192,7 +194,15 @@ export function KasirClient({
       ) : null}
 
       {undo ? (
-        <div className="toast-undo" role="status" aria-live="polite">
+        <div
+          className="toast-undo"
+          role="status"
+          aria-live="polite"
+          onMouseEnter={() => setJedaUndo(true)}
+          onMouseLeave={() => setJedaUndo(false)}
+          onFocus={() => setJedaUndo(true)}
+          onBlur={() => setJedaUndo(false)}
+        >
           <span>
             {undo.items.length > 1
               ? `${undo.items.length} item dihapus.`

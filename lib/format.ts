@@ -1,6 +1,14 @@
+const PEMISAH_RIBU = new Intl.NumberFormat("id-ID", {
+  maximumFractionDigits: 0,
+});
+
+/** Angka tanpa awalan, mis. 50000 -> "50.000". Dipakai untuk isian uang. */
+export function angka(value: number | string | null | undefined): string {
+  return PEMISAH_RIBU.format(Math.trunc(Number(value ?? 0)));
+}
+
 export function rupiah(value: number | string | null | undefined): string {
-  const amount = Math.trunc(Number(value ?? 0));
-  return "Rp " + new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(amount);
+  return "Rp " + angka(value);
 }
 
 const FORMAT_WAKTU = new Intl.DateTimeFormat("en-GB", {

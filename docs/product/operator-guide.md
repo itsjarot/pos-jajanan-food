@@ -19,12 +19,12 @@ Halaman ini hanya terbuka untuk akun `admin`; kasir yang membuka `/` langsung di
 - **Produk terlaris** memakai 30 hari terakhir berdasarkan unit terjual (bukan omzet), maksimal 5 varian.
 - Dashboard belum punya filter periode atau rincian per metode bayar; itu bagian fase 2. Untuk melihat antrean dan riwayat hari ini, buka **Kasir**.
 
-## 3. Alur Walk-in
+## 3. Alur di tempat
 
 1. Pilih kategori (Pisang Kembung, Piscok Lumer, Pisang Pasir, Risol, Es Teh).
 2. Ketuk varian; item langsung masuk keranjang dengan jumlah 1.
-3. Untuk topping, jumlah lain, atau catatan: tekan **Ubah** pada baris keranjang, atur (topping boleh lebih dari satu, harga mengikuti kategori), lalu **Simpan**.
-4. Di panel Pembayaran: sumber **Walk-in**, metode **Tunai** atau **QRIS**.
+3. Untuk topping, jumlah lain, atau catatan: tekan **Catatan** pada baris keranjang, atur (topping boleh lebih dari satu, harga mengikuti kategori), lalu **Simpan**.
+4. Di panel Pembayaran: sumber **Di tempat**, metode **Tunai** atau **QRIS**.
    - Tunai: masukkan uang diterima; kembalian muncul otomatis.
    - QRIS: tunjukkan gambar QR, lalu konfirmasi setelah pelanggan membayar.
 5. **Simpan transaksi**. Struk muncul dengan nomor antrean.
@@ -35,7 +35,7 @@ Halaman ini hanya terbuka untuk akun `admin`; kasir yang membuka `/` langsung di
 ## 4. Alur Order WA
 
 **Sudah bayar (transfer/QRIS):**
-1. Input item seperti walk-in.
+1. Input item seperti pesanan di tempat.
 2. Pilih sumber **Order WA**, isi nama pemesan.
 3. Status **Lunas sekarang**, pilih metode, lalu simpan.
 

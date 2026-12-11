@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatJamWITA, formatTanggalWITA, rupiah } from "@/lib/format";
+import { angka, formatJamWITA, formatTanggalWITA, rupiah } from "@/lib/format";
 
 describe("format", () => {
   it("memformat rupiah dengan titik ribuan", () => {
@@ -7,6 +7,13 @@ describe("format", () => {
     expect(rupiah(1234567)).toBe("Rp 1.234.567");
     expect(rupiah(0)).toBe("Rp 0");
     expect(rupiah(null)).toBe("Rp 0");
+  });
+
+  it("memformat angka tanpa awalan rupiah untuk isian uang", () => {
+    expect(angka(50000)).toBe("50.000");
+    expect(angka(5000)).toBe("5.000");
+    expect(angka(1500000)).toBe("1.500.000");
+    expect(angka(0)).toBe("0");
   });
 
   it("memformat tanggal dalam WITA", () => {

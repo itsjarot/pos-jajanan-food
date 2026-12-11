@@ -1,17 +1,23 @@
-const KELIPATAN = [5000, 10000, 20000, 50000, 100000] as const;
-
 /**
- * Tiga nominal pembulatan di atas total, untuk mempercepat input uang tunai.
- * Contoh: 12.000 -> [15.000, 20.000, 50.000].
+ * Tiga pecahan uang di atas total, mengikuti pecahan rupiah (pola 1-2-5):
+ * 1.000, 2.000, 5.000, 10.000, 20.000, 50.000, 100.000, 200.000, dst.
+ * Contoh: 12.000 -> [20.000, 50.000, 100.000].
  */
 export function saranUang(total: number): number[] {
   if (!Number.isFinite(total) || total <= 0) return [];
 
-  const kandidat = new Set<number>();
-  for (const kelipatan of KELIPATAN) {
-    kandidat.add(Math.ceil((total + 1) / kelipatan) * kelipatan);
-    if (kandidat.size >= 3) break;
+  const hasil: number[] = [];
+  let pangkat = 1000;
+
+  while (hasil.length < 3) {
+    for (const faktor of [1, 2, 5]) {
+      const nilai = faktor * pangkat;
+      if (nilai > total) hasil.push(nilai);
+      if (hasil.length === 3) break;
+    }
+    if (pangkat > Number.MAX_SAFE_INTEGER / 10) break;
+    pangkat *= 10;
   }
 
-  return [...kandidat].sort((a, b) => a - b);
+  return hasil;
 }

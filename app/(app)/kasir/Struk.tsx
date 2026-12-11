@@ -12,7 +12,7 @@ type Props = {
 };
 
 function labelSumber(transaksi: StrukData): string {
-  return transaksi.sumber === "WALK_IN" ? "Walk-in" : "Order WA";
+  return transaksi.sumber === "WALK_IN" ? "Di tempat" : "Order WA";
 }
 
 function labelStatus(transaksi: StrukData): string {

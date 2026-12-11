@@ -172,6 +172,9 @@ body {
 .dashboard-head .page-description { color: #6f6258; }
 .stat-top { color: #6f6258; font-size: 12px; }
 .stat-note { color: #6f6258; font-size: 12px; }
+.stat-delta { margin-top: 5px; font-size: 12px; font-weight: 600; }
+.stat-delta.naik { color: #c3dcae; }
+.stat-delta.turun { color: #f0c2ae; }
 .stat-note strong { color: #59633f; }
 .panel-caption { color: #6f6258; font-size: 11px; }
 .chart-date { color: #6f6258; font-size: 11px; }
@@ -182,8 +185,34 @@ body {
 .form-help { color: #6f6258; font-size: 11px; }
 .form-control::placeholder { color: #7c6c60; }
 .badge-warning { color: #7a4e1b; }
-.topping-list { display: grid; gap: 4px; }
-.topping-option { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 12px; cursor: pointer; }
+.topping-list { display: grid; gap: 2px; margin-top: 2px; }
+.topping-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color .12s ease, box-shadow .12s ease;
+}
+.topping-option:hover { background: #fbf4ec; }
+.topping-option:has(input:checked) {
+  background: #f8ece0;
+  box-shadow: inset 0 0 0 1px #e6cdb8;
+}
+.topping-option input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #b67a58;
+  flex: none;
+}
+.topping-option .text-muted {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
 .kasir-side { display: grid; gap: 15px; align-content: start; }
 
 @media (min-width: 1280px) {
@@ -257,7 +286,12 @@ body {
 .modal-kartu:focus { outline: none; }
 .modal-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .struk-label { margin: 0; color: #6f6258; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.struk-antrean { margin: 0 0 10px; color: #a9502f; font-family: var(--font-fraunces), Georgia, serif; font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+.struk-antrean { margin: 0 0 10px; color: #a9502f; font-family: var(--font-fraunces), Georgia, serif; font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; animation: struk-cap .3s cubic-bezier(.2, .85, .3, 1.15) both; }
+
+@keyframes struk-cap {
+  from { opacity: 0; transform: translateY(-6px) scale(1.12) rotate(-1.5deg); }
+  to { opacity: 1; transform: none; }
+}
 
 textarea.form-control { padding-top: 10px; padding-bottom: 10px; line-height: 1.5; }
 
@@ -290,11 +324,34 @@ textarea.form-control { padding-top: 10px; padding-bottom: 10px; line-height: 1.
   box-shadow: inset 0 0 0 1px #b67a58;
 }
 .uang-cepat { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bayar-angka {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e9dbc9;
+  border-radius: 10px;
+  background: #fbf4e9;
+}
+.bayar-angka-baris { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bayar-angka-baris > span { color: #6f6258; font-size: 12px; }
+.bayar-angka-baris strong {
+  color: #49342b;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -.4px;
+  font-variant-numeric: tabular-nums;
+}
+.bayar-angka-baris .bayar-total { font-size: 26px; }
+.bayar-angka-baris.is-kembalian strong { color: #59633f; }
+.bayar-angka-baris.is-kurang strong { color: #a34a34; }
 .mt-0 { margin-top: 0; }
 .summary-item .text-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 
 @media (max-width: 620px) {
   .form-control, .form-select { font-size: 16px; }
+  .topping-option { min-height: 40px; }
 }
 
 /* ── Struk (baru & lama) ─────────────────────────────────────── */

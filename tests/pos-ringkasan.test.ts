@@ -61,6 +61,47 @@ describe("ringkasDari", () => {
     });
     expect(hasil.grafik).toHaveLength(7);
     expect(hasil.grafik.every((titik) => titik.total === 0)).toBe(true);
+    expect(hasil.deltaHari).toEqual({ nilai: 0, persen: null, kemarin: 0 });
+  });
+
+  it("membandingkan omzet hari ini dengan kemarin", () => {
+    const hasil = ringkasDari(
+      [
+        { total: "15000", paid_at: "2026-12-10T09:00:00+08:00" },
+        { total: "10000", paid_at: "2026-12-09T09:00:00+08:00" },
+      ],
+      [],
+      SEKARANG,
+    );
+
+    expect(hasil.deltaHari).toEqual({
+      nilai: 5000,
+      persen: 50,
+      kemarin: 10000,
+    });
+  });
+
+  it("menandai penurunan dan kemarin tanpa penjualan", () => {
+    const turun = ringkasDari(
+      [
+        { total: "8000", paid_at: "2026-12-10T09:00:00+08:00" },
+        { total: "10000", paid_at: "2026-12-09T09:00:00+08:00" },
+      ],
+      [],
+      SEKARANG,
+    );
+    expect(turun.deltaHari).toEqual({ nilai: -2000, persen: -20, kemarin: 10000 });
+
+    const tanpaKemarin = ringkasDari(
+      [{ total: "8000", paid_at: "2026-12-10T09:00:00+08:00" }],
+      [],
+      SEKARANG,
+    );
+    expect(tanpaKemarin.deltaHari).toEqual({
+      nilai: 8000,
+      persen: null,
+      kemarin: 0,
+    });
   });
 
   it("memisahkan omzet hari ini, bulan ini, dan bulan lalu", () => {

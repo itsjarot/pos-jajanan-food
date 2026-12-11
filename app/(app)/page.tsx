@@ -21,6 +21,7 @@ export default async function DashboardPage() {
     omzetBulan,
     transaksiBulan,
     rataBulan,
+    deltaHari,
     grafik,
     terlaris,
   } = await ambilRingkasan();
@@ -28,6 +29,12 @@ export default async function DashboardPage() {
   const totalTujuhHari = grafik.reduce((sum, titik) => sum + titik.total, 0);
   const maks = Math.max(...grafik.map((titik) => titik.total), 1);
   const rataHarian = Math.floor(totalTujuhHari / 7);
+  const deltaTeks =
+    deltaHari.kemarin === 0
+      ? null
+      : deltaHari.nilai === 0
+        ? "Sama dengan kemarin"
+        : `${rupiah(Math.abs(deltaHari.nilai))} lebih ${deltaHari.nilai > 0 ? "tinggi" : "rendah"} dari kemarin`;
 
   return (
     <>
@@ -76,6 +83,13 @@ export default async function DashboardPage() {
           <div className="stat-note">
             {transaksiHari} transaksi lunas hari ini
           </div>
+          {deltaTeks ? (
+            <div
+              className={`stat-delta ${deltaHari.nilai < 0 ? "turun" : "naik"}`}
+            >
+              {deltaTeks}
+            </div>
+          ) : null}
         </article>
 
         <article className="card stat-card">
