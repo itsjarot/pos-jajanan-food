@@ -36,7 +36,9 @@ di-ignore.
 2. Pilih repo. Netlify membaca `netlify.toml`:
    - build command: `npm run build`
    - publish: `.next`
-   - plugin: `@netlify/plugin-nextjs`
+   - runtime Next.js dipasang otomatis oleh Netlify (jangan dideklarasikan
+     sebagai `[[plugins]]` di `netlify.toml`; field `package` juga tidak boleh
+     memuat versi)
    - Node: 22
 3. Simpan environment variables dari langkah 1, lalu deploy.
 4. Di **Domain management → HTTPS**, aktifkan **Force HTTPS**.

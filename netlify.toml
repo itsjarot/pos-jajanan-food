@@ -5,8 +5,8 @@
 [build.environment]
   NODE_VERSION = "22"
 
-[[plugins]]
-  package = "@netlify/plugin-nextjs@5"
+# Runtime Next.js tidak dideklarasikan di sini: Netlify memasang adapter
+# Next.js otomatis saat build, dan field `package` tidak boleh memuat versi.
 
 # Cache gambar publik di CDN. next.config.ts menangani `npm start` lokal;
 # entri ini memastikan file di public/ tetap punya cache header di Netlify.
