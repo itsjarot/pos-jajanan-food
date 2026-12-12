@@ -1,7 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { rupiah } from "@/lib/format";
+import { gambarProduk } from "@/lib/pos/gambar";
 import type { ItemKeranjang } from "@/lib/pos/keranjang";
 import type { Kategori, Varian } from "@/lib/pos/types";
 
@@ -94,25 +96,41 @@ export function Katalog({ katalog, onTambah }: Props) {
       </div>
 
       <div className="product-grid">
-        {kategori?.varian.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="product-card"
-            onClick={() => kategori && tambahVarian(kategori, item)}
-          >
-            <span
-              className="product-photo product-photo-kosong"
-              aria-hidden="true"
+        {kategori?.varian.map((item) => {
+          const foto = kategori ? gambarProduk(kategori.nama, item.nama) : null;
+
+          return (
+            <button
+              key={item.id}
+              type="button"
+              className="product-card"
+              onClick={() => kategori && tambahVarian(kategori, item)}
             >
-              Gambar menyusul
-            </span>
-            <span className="product-info">
-              <span className="product-name">{item.nama}</span>
-              <span className="product-price">{rupiah(item.harga)}</span>
-            </span>
-          </button>
-        ))}
+              {foto ? (
+                <span className="product-photo">
+                  <Image
+                    src={foto}
+                    alt=""
+                    width={512}
+                    height={384}
+                    sizes="(max-width: 620px) 45vw, (max-width: 1279px) 30vw, 180px"
+                  />
+                </span>
+              ) : (
+                <span
+                  className="product-photo product-photo-kosong"
+                  aria-hidden="true"
+                >
+                  Gambar menyusul
+                </span>
+              )}
+              <span className="product-info">
+                <span className="product-name">{item.nama}</span>
+                <span className="product-price">{rupiah(item.harga)}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );
