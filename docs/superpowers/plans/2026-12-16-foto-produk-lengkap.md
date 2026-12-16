@@ -42,9 +42,7 @@
 - Consumes: `gambarProduk(kategori: string, varian: string): string | null` (sudah ada).
 - Produces: lima entri baru di peta `GAMBAR`; tidak ada perubahan tanda tangan fungsi.
 
-**Sumber foto (WhatsApp Desktop, Windows):**
-`C:\Users\JAROT\AppData\Local\Packages\5319275A.WhatsAppDesktop_cv1g1gvanyjgm\LocalState\sessions\5E395EC3DA434AEA958C4AA553BDE656F81B1042\transfers\2026-51\`
-(di WSL: `/mnt/c/Users/JAROT/...`)
+**Sumber foto:** folder transfer WhatsApp Desktop milik pemilik toko (jalur lokal tidak disertakan di repo).
 
 | Berkas sumber | Varian tujuan |
 |---|---|
