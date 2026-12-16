@@ -6,6 +6,9 @@ const GAMBAR: Record<string, string> = {
   "Pisang Kembung\u0000Kappucino": "/gambar/produk/pisang-kembung-kappucino.jpg",
   "Pisang Kembung\u0000Taro": "/gambar/produk/pisang-kembung-taro.jpg",
   "Pisang Kembung\u0000Greentie": "/gambar/produk/pisang-kembung-greentie.jpg",
+  "Pisang Kembung\u0000Strawberry": "/gambar/produk/pisang-kembung-strawberry.jpg",
+  "Pisang Kembung\u0000Double Layer Cokelat + Keju":
+    "/gambar/produk/pisang-kembung-double-layer-cokelat-keju.jpg",
 
   "Piscok Lumer\u0000Cokelat": "/gambar/produk/piscok-lumer-cokelat.jpg",
   "Piscok Lumer\u0000Tiramisu": "/gambar/produk/piscok-lumer-tiramisu.jpg",
@@ -17,6 +20,9 @@ const GAMBAR: Record<string, string> = {
   "Pisang Pasir\u0000Tiramisu": "/gambar/produk/pisang-pasir-tiramisu.jpg",
   "Pisang Pasir\u0000Greentie": "/gambar/produk/pisang-pasir-greentie.jpg",
   "Pisang Pasir\u0000Strawberry": "/gambar/produk/pisang-pasir-strawberry.jpg",
+  "Pisang Pasir\u0000Cokelat + Keju": "/gambar/produk/pisang-pasir-cokelat-keju.jpg",
+  "Pisang Pasir\u0000Kappucino": "/gambar/produk/pisang-pasir-kappucino.jpg",
+  "Pisang Pasir\u0000Taro": "/gambar/produk/pisang-pasir-taro.jpg",
 
   "Risol\u0000Mayo": "/gambar/produk/risol-mayo.jpg",
   "Risol\u0000Spicy": "/gambar/produk/risol-spicy.jpg",

@@ -12,6 +12,12 @@ const ADA_FOTO: [kategori: string, varian: string, file: string][] = [
   ["Pisang Kembung", "Kappucino", "pisang-kembung-kappucino.jpg"],
   ["Pisang Kembung", "Taro", "pisang-kembung-taro.jpg"],
   ["Pisang Kembung", "Greentie", "pisang-kembung-greentie.jpg"],
+  ["Pisang Kembung", "Strawberry", "pisang-kembung-strawberry.jpg"],
+  [
+    "Pisang Kembung",
+    "Double Layer Cokelat + Keju",
+    "pisang-kembung-double-layer-cokelat-keju.jpg",
+  ],
 
   ["Piscok Lumer", "Cokelat", "piscok-lumer-cokelat.jpg"],
   ["Piscok Lumer", "Tiramisu", "piscok-lumer-tiramisu.jpg"],
@@ -23,6 +29,9 @@ const ADA_FOTO: [kategori: string, varian: string, file: string][] = [
   ["Pisang Pasir", "Tiramisu", "pisang-pasir-tiramisu.jpg"],
   ["Pisang Pasir", "Greentie", "pisang-pasir-greentie.jpg"],
   ["Pisang Pasir", "Strawberry", "pisang-pasir-strawberry.jpg"],
+  ["Pisang Pasir", "Cokelat + Keju", "pisang-pasir-cokelat-keju.jpg"],
+  ["Pisang Pasir", "Kappucino", "pisang-pasir-kappucino.jpg"],
+  ["Pisang Pasir", "Taro", "pisang-pasir-taro.jpg"],
 
   ["Risol", "Mayo", "risol-mayo.jpg"],
   ["Risol", "Spicy", "risol-spicy.jpg"],
@@ -52,11 +61,6 @@ describe("gambarProduk", () => {
   });
 
   it("mengembalikan null untuk varian yang belum ada fotonya", () => {
-    expect(gambarProduk("Pisang Kembung", "Strawberry")).toBeNull();
-    expect(gambarProduk("Pisang Kembung", "Double Layer Cokelat + Keju")).toBeNull();
-    expect(gambarProduk("Pisang Pasir", "Cokelat + Keju")).toBeNull();
-    expect(gambarProduk("Pisang Pasir", "Kappucino")).toBeNull();
-    expect(gambarProduk("Pisang Pasir", "Taro")).toBeNull();
     expect(gambarProduk("Kategori Asing", "Varian Asing")).toBeNull();
   });
 
